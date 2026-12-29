@@ -1,0 +1,237 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1060" viewBox="0 0 1240 1060" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="40" font-size="24" font-weight="bold" fill="#212529">Pheme-RX — wiring / схема подключения</text>
+<text x="30" y="66" font-size="14" fill="#495057">AD9226 module → Tang Nano 20K → Guition JC4827W543 (ESP32-S3). All signals 3.3 V. Header pins shown in physical order (USB connector on top).</text>
+<rect x="470" y="170" width="300" height="690" rx="14" fill="#1b1e23" stroke="#000" stroke-width="2"/>
+<rect x="586.0" y="152" width="68" height="34" rx="6" fill="#adb5bd" stroke="#495057"/>
+<text x="620.0" y="174" font-size="11" text-anchor="middle" fill="#212529">USB-C</text>
+<text x="620.0" y="210" font-size="18" font-weight="bold" text-anchor="middle" fill="#f8f9fa">Tang Nano 20K</text>
+<rect x="565" y="370" width="110" height="110" rx="6" fill="#343a40" stroke="#868e96"/>
+<text x="620" y="422" font-size="13" text-anchor="middle" fill="#ced4da">GW2AR-18</text>
+<text x="620" y="440" font-size="11" text-anchor="middle" fill="#adb5bd">61.44 MHz ext</text>
+<circle cx="492" cy="230" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="235" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">73</text>
+<circle cx="492" cy="260" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="265" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">74</text>
+<circle cx="492" cy="290" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="295" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">75</text>
+<circle cx="492" cy="320" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="325" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">85</text>
+<text x="544" y="324" font-size="10" text-anchor="start" fill="#74c0fc">SD</text>
+<circle cx="492" cy="350" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="355" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">77</text>
+<circle cx="492" cy="380" r="8" fill="#495057" stroke="#000"/>
+<text x="508" y="385" font-size="14" font-weight="normal" text-anchor="start" fill="#868e96">15</text>
+<text x="544" y="384" font-size="10" text-anchor="start" fill="#74c0fc">LED0</text>
+<circle cx="492" cy="410" r="8" fill="#495057" stroke="#000"/>
+<text x="508" y="415" font-size="14" font-weight="normal" text-anchor="start" fill="#868e96">16</text>
+<text x="544" y="414" font-size="10" text-anchor="start" fill="#74c0fc">LED1</text>
+<circle cx="492" cy="440" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="445" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">27</text>
+<circle cx="492" cy="470" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="475" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">28</text>
+<circle cx="492" cy="500" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="505" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">25</text>
+<circle cx="492" cy="530" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="535" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">26</text>
+<circle cx="492" cy="560" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="565" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">29</text>
+<circle cx="492" cy="590" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="595" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">30</text>
+<circle cx="492" cy="620" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="625" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">31</text>
+<circle cx="492" cy="650" r="8" fill="#495057" stroke="#000"/>
+<text x="508" y="655" font-size="14" font-weight="normal" text-anchor="start" fill="#868e96">17</text>
+<text x="544" y="654" font-size="10" text-anchor="start" fill="#74c0fc">LED2</text>
+<circle cx="492" cy="680" r="8" fill="#495057" stroke="#000"/>
+<text x="508" y="685" font-size="14" font-weight="normal" text-anchor="start" fill="#868e96">20</text>
+<text x="544" y="684" font-size="10" text-anchor="start" fill="#74c0fc">LED5</text>
+<circle cx="492" cy="710" r="8" fill="#495057" stroke="#000"/>
+<text x="508" y="715" font-size="14" font-weight="normal" text-anchor="start" fill="#868e96">19</text>
+<text x="544" y="714" font-size="10" text-anchor="start" fill="#74c0fc">LED4</text>
+<circle cx="492" cy="740" r="8" fill="#495057" stroke="#000"/>
+<text x="508" y="745" font-size="14" font-weight="normal" text-anchor="start" fill="#868e96">18</text>
+<text x="544" y="744" font-size="10" text-anchor="start" fill="#74c0fc">LED3</text>
+<circle cx="492" cy="770" r="8" fill="#495057" stroke="#000"/>
+<text x="508" y="775" font-size="14" font-weight="normal" text-anchor="start" fill="#868e96">3V3</text>
+<circle cx="492" cy="800" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="508" y="805" font-size="14" font-weight="bold" text-anchor="start" fill="#f8f9fa">GND</text>
+<circle cx="748" cy="230" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="235" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">5V</text>
+<circle cx="748" cy="260" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="265" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">GND</text>
+<circle cx="748" cy="290" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="295" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">76</text>
+<circle cx="748" cy="320" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="325" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">80</text>
+<text x="696" y="324" font-size="10" text-anchor="end" fill="#74c0fc">SD</text>
+<circle cx="748" cy="350" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="355" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">42</text>
+<circle cx="748" cy="380" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="385" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">41</text>
+<circle cx="748" cy="410" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="415" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">56</text>
+<text x="696" y="414" font-size="10" text-anchor="end" fill="#74c0fc">AMP</text>
+<circle cx="748" cy="440" r="8" fill="#495057" stroke="#000"/>
+<text x="732" y="445" font-size="14" font-weight="normal" text-anchor="end" fill="#868e96">54</text>
+<text x="696" y="444" font-size="10" text-anchor="end" fill="#74c0fc">AMP</text>
+<circle cx="748" cy="470" r="8" fill="#495057" stroke="#000"/>
+<text x="732" y="475" font-size="14" font-weight="normal" text-anchor="end" fill="#868e96">51</text>
+<text x="696" y="474" font-size="10" text-anchor="end" fill="#74c0fc">PA_EN</text>
+<circle cx="748" cy="500" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="505" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">48</text>
+<circle cx="748" cy="530" r="8" fill="#495057" stroke="#000"/>
+<text x="732" y="535" font-size="14" font-weight="normal" text-anchor="end" fill="#868e96">55</text>
+<text x="696" y="534" font-size="10" text-anchor="end" fill="#74c0fc">AMP</text>
+<circle cx="748" cy="560" r="8" fill="#495057" stroke="#000"/>
+<text x="732" y="565" font-size="14" font-weight="normal" text-anchor="end" fill="#868e96">49</text>
+<text x="696" y="564" font-size="10" text-anchor="end" fill="#74c0fc">LCD_BL</text>
+<circle cx="748" cy="590" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="595" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">86</text>
+<circle cx="748" cy="620" r="8" fill="#495057" stroke="#000"/>
+<text x="732" y="625" font-size="14" font-weight="normal" text-anchor="end" fill="#868e96">79</text>
+<text x="696" y="624" font-size="10" text-anchor="end" fill="#74c0fc">WS2812</text>
+<circle cx="748" cy="650" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="655" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">GND</text>
+<circle cx="748" cy="680" r="8" fill="#495057" stroke="#000"/>
+<text x="732" y="685" font-size="14" font-weight="normal" text-anchor="end" fill="#868e96">3V3</text>
+<circle cx="748" cy="710" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="715" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">72</text>
+<circle cx="748" cy="740" r="8" fill="#ffd43b" stroke="#000"/>
+<text x="732" y="745" font-size="14" font-weight="bold" text-anchor="end" fill="#f8f9fa">71</text>
+<circle cx="748" cy="770" r="8" fill="#495057" stroke="#000"/>
+<text x="732" y="775" font-size="14" font-weight="normal" text-anchor="end" fill="#868e96">53</text>
+<text x="696" y="774" font-size="10" text-anchor="end" fill="#74c0fc">EDID</text>
+<circle cx="748" cy="800" r="8" fill="#495057" stroke="#000"/>
+<text x="732" y="805" font-size="14" font-weight="normal" text-anchor="end" fill="#868e96">52</text>
+<text x="696" y="804" font-size="10" text-anchor="end" fill="#74c0fc">EDID</text>
+<rect x="60" y="230" width="150" height="540" rx="10" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="2"/>
+<text x="135.0" y="258" font-size="17" font-weight="bold" text-anchor="middle" fill="#1864ab">AD9226</text>
+<text x="135.0" y="758" font-size="11" text-anchor="middle" fill="#1864ab">SMA ← LPF 30 MHz ← ANT</text>
+<circle cx="210" cy="280" r="6" fill="#1c7ed6"/>
+<text x="198" y="285" font-size="14" text-anchor="end" fill="#1864ab">+5V</text>
+<circle cx="210" cy="310" r="6" fill="#1c7ed6"/>
+<text x="198" y="315" font-size="14" text-anchor="end" fill="#1864ab">CLK</text>
+<circle cx="210" cy="340" r="6" fill="#1c7ed6"/>
+<text x="198" y="345" font-size="14" text-anchor="end" fill="#1864ab">D11</text>
+<circle cx="210" cy="370" r="6" fill="#1c7ed6"/>
+<text x="198" y="375" font-size="14" text-anchor="end" fill="#1864ab">D10</text>
+<circle cx="210" cy="400" r="6" fill="#1c7ed6"/>
+<text x="198" y="405" font-size="14" text-anchor="end" fill="#1864ab">D9</text>
+<circle cx="210" cy="430" r="6" fill="#1c7ed6"/>
+<text x="198" y="435" font-size="14" text-anchor="end" fill="#1864ab">D8</text>
+<circle cx="210" cy="460" r="6" fill="#1c7ed6"/>
+<text x="198" y="465" font-size="14" text-anchor="end" fill="#1864ab">D7</text>
+<circle cx="210" cy="490" r="6" fill="#1c7ed6"/>
+<text x="198" y="495" font-size="14" text-anchor="end" fill="#1864ab">D6</text>
+<circle cx="210" cy="520" r="6" fill="#1c7ed6"/>
+<text x="198" y="525" font-size="14" text-anchor="end" fill="#1864ab">D5</text>
+<circle cx="210" cy="550" r="6" fill="#1c7ed6"/>
+<text x="198" y="555" font-size="14" text-anchor="end" fill="#1864ab">D4</text>
+<circle cx="210" cy="580" r="6" fill="#1c7ed6"/>
+<text x="198" y="585" font-size="14" text-anchor="end" fill="#1864ab">D3</text>
+<circle cx="210" cy="610" r="6" fill="#1c7ed6"/>
+<text x="198" y="615" font-size="14" text-anchor="end" fill="#1864ab">D2</text>
+<circle cx="210" cy="640" r="6" fill="#1c7ed6"/>
+<text x="198" y="645" font-size="14" text-anchor="end" fill="#1864ab">D1</text>
+<circle cx="210" cy="670" r="6" fill="#1c7ed6"/>
+<text x="198" y="675" font-size="14" text-anchor="end" fill="#1864ab">D0</text>
+<circle cx="210" cy="700" r="6" fill="#1c7ed6"/>
+<text x="198" y="705" font-size="14" text-anchor="end" fill="#1864ab">OTR</text>
+<circle cx="210" cy="730" r="6" fill="#1c7ed6"/>
+<text x="198" y="735" font-size="14" text-anchor="end" fill="#1864ab">GND</text>
+<rect x="1010" y="170" width="170" height="620" rx="10" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/>
+<text x="1095.0" y="194" font-size="15" font-weight="bold" text-anchor="middle" fill="#2b8a3e">JC4827W543</text>
+<text x="1095.0" y="210" font-size="11" text-anchor="middle" fill="#2b8a3e">ESP32-S3</text>
+<circle cx="1010" cy="230" r="6" fill="#2f9e44"/>
+<text x="1022" y="235" font-size="14" fill="#2b8a3e">5V</text>
+<circle cx="1010" cy="260" r="6" fill="#2f9e44"/>
+<text x="1022" y="265" font-size="14" fill="#2b8a3e">GND</text>
+<circle cx="1010" cy="290" r="6" fill="#2f9e44"/>
+<text x="1022" y="295" font-size="14" fill="#2b8a3e">GPIO9</text>
+<circle cx="1010" cy="350" r="6" fill="#2f9e44"/>
+<text x="1022" y="355" font-size="14" fill="#2b8a3e">GPIO6</text>
+<circle cx="1010" cy="380" r="6" fill="#2f9e44"/>
+<text x="1022" y="385" font-size="14" fill="#2b8a3e">GPIO7</text>
+<circle cx="1010" cy="500" r="6" fill="#2f9e44"/>
+<text x="1022" y="505" font-size="14" fill="#2b8a3e">GPIO15</text>
+<circle cx="1010" cy="590" r="6" fill="#2f9e44"/>
+<text x="1022" y="595" font-size="14" fill="#2b8a3e">GPIO44</text>
+<circle cx="1010" cy="710" r="6" fill="#2f9e44"/>
+<text x="1022" y="715" font-size="14" fill="#2b8a3e">GPIO14</text>
+<circle cx="1010" cy="740" r="6" fill="#2f9e44"/>
+<text x="1022" y="745" font-size="14" fill="#2b8a3e">GPIO16</text>
+<text x="1095.0" y="778" font-size="11" text-anchor="middle" fill="#2b8a3e">SPI3, quad, 10 MHz</text>
+<rect x="1010" y="820" width="170" height="58" rx="8" fill="#ebfbee" stroke="#2f9e44" stroke-width="2"/>
+<text x="1095.0" y="840" font-size="12" font-weight="bold" text-anchor="middle" fill="#2b8a3e">speaker connector</text>
+<text x="1095.0" y="856" font-size="10" text-anchor="middle" fill="#2b8a3e">on-board I2S amp</text>
+<text x="1095.0" y="870" font-size="10" text-anchor="middle" fill="#2b8a3e">BCLK 42 · LRCK 2 · DOUT 41</text>
+<circle cx="1073.0" cy="878" r="6" fill="#2f9e44"/>
+<path d="M1073.0,884 L1073.0,920" stroke="#0c8599" stroke-width="3" fill="none"/>
+<text x="1065.0" y="910" font-size="13" font-weight="bold" text-anchor="end" fill="#0c8599">SPK+</text>
+<circle cx="1117.0" cy="878" r="6" fill="#2f9e44"/>
+<path d="M1117.0,884 L1117.0,920" stroke="#0c8599" stroke-width="3" fill="none"/>
+<text x="1125.0" y="910" font-size="13" font-weight="bold" text-anchor="start" fill="#0c8599">SPK−</text>
+<circle cx="1032" cy="790" r="6" fill="#2f9e44"/>
+<path d="M1032,796 L1032,820" stroke="#0c8599" stroke-width="3" stroke-dasharray="7 5" fill="none"/>
+<text x="1020" y="804" font-size="11.5" font-weight="bold" text-anchor="end" fill="#0c8599">optional: GPIO43 → amp CTRL (U4 pin 1)</text>
+<text x="1020" y="819" font-size="11.5" font-weight="bold" text-anchor="end" fill="#0c8599">+ 47 kΩ from U4 pin 1 to GND</text>
+<rect x="1065.0" y="920" width="60" height="22" fill="#dee2e6" stroke="#343a40" stroke-width="2"/>
+<path d="M1065.0,942 L1043.0,982 L1147.0,982 L1125.0,942 Z" fill="#f1f3f5" stroke="#343a40" stroke-width="2"/>
+<text x="1095.0" y="1002" font-size="13" text-anchor="middle" fill="#212529">4–8 Ω, ≥ 1 W</text>
+<text x="1095.0" y="1018" font-size="11" text-anchor="middle" fill="#495057">no wire to GND</text>
+<path d="M210,340 C351.0,340 351.0,230 484,230" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,370 C351.0,370 351.0,260 484,260" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,400 C351.0,400 351.0,290 484,290" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,430 C351.0,430 351.0,320 484,320" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,460 C351.0,460 351.0,350 484,350" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,490 C351.0,490 351.0,440 484,440" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,520 C351.0,520 351.0,470 484,470" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,550 C351.0,550 351.0,500 484,500" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,580 C351.0,580 351.0,530 484,530" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,610 C351.0,610 351.0,560 484,560" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,640 C351.0,640 351.0,590 484,590" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,670 C351.0,670 351.0,620 484,620" fill="none" stroke="#2f7ed8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,730 C351.0,730 351.0,800 484,800" fill="none" stroke="#343a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<path d="M210,310 L234,310 L234,130 L808,130 L808,410 L756,410" fill="none" stroke="#e03131" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="510" y="125" font-size="12" font-weight="bold" fill="#e03131">61.44 MHz osc</text>
+<path d="M210,700 L224,700 L224,794 L28,794 L28,108 L822,108 L822,320 L756,320" fill="none" stroke="#f08c00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="600" y="103" font-size="12" font-weight="bold" fill="#f08c00">OTR</text>
+<path d="M210,280 L258,280 L258,86 L836,86 L836,230 L756,230" fill="none" stroke="#a61e4d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="690" y="81" font-size="12" font-weight="bold" fill="#a61e4d">+5V</text>
+<path d="M756,290 L1010,290" fill="none" stroke="#2b8a3e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="788" y="284" font-size="12" font-weight="bold" fill="#2b8a3e">SCK</text>
+<path d="M756,350 L1010,350" fill="none" stroke="#2b8a3e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="788" y="344" font-size="12" font-weight="bold" fill="#2b8a3e">IO0 / MOSI</text>
+<path d="M756,380 L1010,380" fill="none" stroke="#2b8a3e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="788" y="374" font-size="12" font-weight="bold" fill="#2b8a3e">IO1 / MISO</text>
+<path d="M756,500 L1010,500" fill="none" stroke="#2b8a3e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="788" y="494" font-size="12" font-weight="bold" fill="#2b8a3e">IO2</text>
+<path d="M756,740 L1010,740" fill="none" stroke="#2b8a3e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="788" y="734" font-size="12" font-weight="bold" fill="#2b8a3e">IO3</text>
+<path d="M756,590 L1010,590" fill="none" stroke="#2b8a3e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="788" y="584" font-size="12" font-weight="bold" fill="#2b8a3e">CS</text>
+<path d="M756,710 L1010,710" fill="none" stroke="#9c36b5" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="788" y="704" font-size="12" font-weight="bold" fill="#9c36b5">DRDY</text>
+<path d="M756,260 L1010,260" fill="none" stroke="#343a40" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="788" y="254" font-size="12" font-weight="bold" fill="#343a40">GND</text>
+<path d="M756,230 L1010,230" fill="none" stroke="#a61e4d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>
+<text x="858" y="224" font-size="12" font-weight="bold" fill="#a61e4d">5V (for battery power)</text>
+<line x1="30" y1="900" x2="64" y2="900" stroke="#2f7ed8" stroke-width="4"/>
+<text x="72" y="905" font-size="13" fill="#212529">ADC data D11…D0</text>
+<line x1="201" y1="900" x2="235" y2="900" stroke="#e03131" stroke-width="4"/>
+<text x="243" y="905" font-size="13" fill="#212529">ADC clock</text>
+<line x1="327" y1="900" x2="361" y2="900" stroke="#f08c00" stroke-width="4"/>
+<text x="369" y="905" font-size="13" fill="#212529">ADC over-range</text>
+<line x1="490" y1="900" x2="524" y2="900" stroke="#2b8a3e" stroke-width="4"/>
+<text x="532" y="905" font-size="13" fill="#212529">quad SPI</text>
+<line x1="609" y1="900" x2="643" y2="900" stroke="#9c36b5" stroke-width="4"/>
+<text x="651" y="905" font-size="13" fill="#212529">data ready</text>
+<line x1="743" y1="900" x2="777" y2="900" stroke="#a61e4d" stroke-width="4"/>
+<text x="785" y="905" font-size="13" fill="#212529">power</text>
+<line x1="840" y1="900" x2="874" y2="900" stroke="#343a40" stroke-width="4"/>
+<text x="882" y="905" font-size="13" fill="#212529">ground</text>
+<text x="30" y="934" font-size="12.5" fill="#495057">• Keep ADC wires ≤ 10 cm; run a separate GND wire next to CLK.  • Do not insert a microSD card into the Tang Nano (pins 80, 85 are SD lines).</text>
+<text x="30" y="954" font-size="12.5" fill="#495057">• Pin 49 (LCD_BL) cannot be pulled low by the FPGA — IO3 uses pin 71.  • Pin 51 is held low by the FPGA to keep the onboard amplifier off.</text>
+<text x="30" y="974" font-size="12.5" fill="#495057">• Clock: external 61.44 MHz oscillator output → AD9226 CLK and FPGA pin 56 (one net, keep it short).</text>
+</svg>

@@ -1,0 +1,15 @@
+fpga/build/
+fpga/impl/
+fpga/sim/*.vvp
+fpga/sim/iq_out.txt
+firmware/.pio/
+firmware/.vscode/
+firmware/test/ui_preview/out/
+firmware/test/ft8_host/wav/
+firmware/test/ft8_host/out/
+firmware/test/nr_host/out/
+fpga/sim/taps.hex
+fpga/sim/shift.txt
+firmware/test/fs_image_host/out/
+firmware/test/rds_host/out/
+fpga/sim/flash_out.txt

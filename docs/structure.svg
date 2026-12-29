@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="600" viewBox="0 0 1500 600" font-family="DejaVu Sans, Arial, sans-serif">
+<defs>
+<marker id="a_sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1c7ed6"/></marker>
+<marker id="a_pan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b8a3e"/></marker>
+<marker id="a_ch" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c2255c"/></marker>
+<marker id="a_clk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e03131"/></marker>
+<marker id="a_ctl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#868e96"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="20" y="30" font-size="22" font-weight="bold" fill="#212529">Pheme-RX — structure / структура</text>
+<rect x="20" y="70" width="150" height="40" rx="7" fill="#f8f9fa" stroke="#495057" stroke-width="1.6"/>
+<text x="95.0" y="94.5" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#212529">Antenna</text>
+<rect x="20" y="150" width="150" height="46" rx="7" fill="#f8f9fa" stroke="#495057" stroke-width="1.6"/>
+<text x="95.0" y="170.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#212529">LPF 30 MHz</text>
+<text x="95.0" y="185.0" font-size="11.0" font-weight="normal" text-anchor="middle" fill="#212529">7th order</text>
+<rect x="20" y="236" width="150" height="70" rx="7" fill="#e7f5ff" stroke="#1c7ed6" stroke-width="1.6"/>
+<text x="95.0" y="260.5" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#212529">AD9226</text>
+<text x="95.0" y="275.5" font-size="11.0" font-weight="normal" text-anchor="middle" fill="#212529">ADC 12 bit</text>
+<text x="95.0" y="290.5" font-size="11.0" font-weight="normal" text-anchor="middle" fill="#212529">61.44 MS/s</text>
+<rect x="20" y="420" width="150" height="56" rx="7" fill="#fff5f5" stroke="#e03131" stroke-width="1.6"/>
+<text x="95.0" y="445.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#212529">Oscillator</text>
+<text x="95.0" y="460.0" font-size="11.0" font-weight="normal" text-anchor="middle" fill="#212529">61.44 MHz, ~1 ps</text>
+<path d="M95.0,110 L95.0,148" fill="none" stroke="#1c7ed6" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_sig)"/>
+<path d="M95.0,196 L95.0,234" fill="none" stroke="#1c7ed6" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_sig)"/>
+<path d="M95.0,420 L95.0,308" fill="none" stroke="#e03131" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_clk)"/>
+<text x="103.0" y="370" font-size="11" text-anchor="start" fill="#e03131">CLK</text>
+<rect x="200" y="50" width="560" height="520" rx="14" fill="#f8f9fa" stroke="#343a40" stroke-width="2.2"/>
+<text x="216" y="76" font-size="17" font-weight="bold" fill="#343a40">Tang Nano 20K</text>
+<text x="216" y="94" font-size="12" fill="#343a40">FPGA GW2AR-18, clocked at 61.44 MHz</text>
+<rect x="215" y="238" width="92" height="66" rx="7" fill="#fff9db" stroke="#f08c00" stroke-width="1.6"/>
+<text x="261.0" y="260.5" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#212529">NB</text>
+<text x="261.0" y="275.5" font-size="11.0" font-weight="normal" text-anchor="middle" fill="#212529">impulse</text>
+<text x="261.0" y="290.5" font-size="11.0" font-weight="normal" text-anchor="middle" fill="#212529">blanker</text>
+<path d="M170,271 L213,271" fill="none" stroke="#1c7ed6" stroke-width="3" stroke-linejoin="round" marker-end="url(#a_sig)"/>
+<text x="192.5" y="262" font-size="11" text-anchor="middle" fill="#1c7ed6">12 bit</text>
+<path d="M170,448 L230,448" fill="none" stroke="#e03131" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_clk)"/>
+<text x="236" y="452" font-size="11" text-anchor="start" fill="#e03131">pin 56: clocks the whole FPGA</text>
+<rect x="330" y="150" width="92" height="58" rx="7" fill="#ebfbee" stroke="#2b8a3e" stroke-width="1.6"/>
+<text x="376.0" y="176.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">NCO × mixer</text>
+<text x="376.0" y="191.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">centre → 0 Hz</text>
+<rect x="440" y="150" width="92" height="58" rx="7" fill="#ebfbee" stroke="#2b8a3e" stroke-width="1.6"/>
+<text x="486.0" y="176.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">CIC ÷64…1024</text>
+<text x="486.0" y="191.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">5th order</text>
+<path d="M422,179.0 L438,179.0" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_pan)"/>
+<rect x="550" y="150" width="92" height="58" rx="7" fill="#ebfbee" stroke="#2b8a3e" stroke-width="1.6"/>
+<text x="596.0" y="176.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">CFIR ÷2</text>
+<text x="596.0" y="191.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">63 taps</text>
+<path d="M532,179.0 L548,179.0" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_pan)"/>
+<rect x="660" y="150" width="92" height="58" rx="7" fill="#ebfbee" stroke="#2b8a3e" stroke-width="1.6"/>
+<text x="706.0" y="176.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">FIFO</text>
+<text x="706.0" y="191.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">4096 words</text>
+<path d="M642,179.0 L658,179.0" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_pan)"/>
+<rect x="330" y="360" width="92" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="376.0" y="386.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">NCO × mixer</text>
+<text x="376.0" y="401.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">dial → 0 Hz</text>
+<rect x="440" y="360" width="92" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="486.0" y="386.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">CIC ÷1280</text>
+<text x="486.0" y="401.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">→ 48 kS/s</text>
+<path d="M422,389.0 L438,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="550" y="360" width="92" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="596.0" y="386.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">Channel FIR</text>
+<text x="596.0" y="401.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">127 taps</text>
+<path d="M532,389.0 L548,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="660" y="360" width="92" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="706.0" y="386.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">FIFO</text>
+<text x="706.0" y="401.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">2048 words</text>
+<path d="M642,389.0 L658,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<path d="M307,258 L318,258 L318,179.0 L328,179.0" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_pan)"/>
+<path d="M307,284 L318,284 L318,389.0 L328,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<text x="596" y="140" font-size="11" text-anchor="middle" fill="#2b8a3e">panorama: 480…30 kS/s</text>
+<text x="596" y="350" font-size="11" text-anchor="middle" fill="#c2255c">channel: 48 kS/s, {wide, filtered}</text>
+<path d="M596,464 L596,422" fill="none" stroke="#868e96" stroke-width="2.4" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#a_ctl)"/>
+<text x="596" y="480" font-size="11" text-anchor="middle" fill="#868e96">taps from the ESP32 (mode, bandwidth)</text>
+<rect x="776" y="140" width="40" height="288" rx="6" fill="#f1f3f5" stroke="#495057"/>
+<text x="801.0" y="284.0" font-size="13" font-weight="bold" text-anchor="middle" fill="#212529" transform="rotate(-90 801.0 284.0)">quad SPI 10 MHz, up to ≈ 28 Mbit/s</text>
+<path d="M752,179.0 L774,179.0" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_pan)"/>
+<path d="M752,389.0 L774,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="832" y="50" width="648" height="520" rx="14" fill="#f8f9fa" stroke="#2b8a3e" stroke-width="2.2"/>
+<text x="848" y="76" font-size="17" font-weight="bold" fill="#2b8a3e">JC4827W543</text>
+<text x="848" y="94" font-size="12" fill="#2b8a3e">ESP32-S3, 2 cores, 240 MHz</text>
+<path d="M816,179.0 L852,179.0" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_pan)"/>
+<path d="M816,389.0 L852,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="854" y="150" width="110" height="58" rx="7" fill="#ebfbee" stroke="#2b8a3e" stroke-width="1.6"/>
+<text x="909.0" y="176.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">FFT 1024</text>
+<text x="909.0" y="191.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">Hann window</text>
+<rect x="990" y="150" width="150" height="58" rx="7" fill="#ebfbee" stroke="#2b8a3e" stroke-width="1.6"/>
+<text x="1065.0" y="176.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">Spectrum +</text>
+<text x="1065.0" y="191.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">waterfall</text>
+<rect x="1166" y="150" width="140" height="58" rx="7" fill="#f1f3f5" stroke="#495057" stroke-width="1.6"/>
+<text x="1236.0" y="176.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">LCD 480×272</text>
+<text x="1236.0" y="191.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">touch GT911</text>
+<rect x="1332" y="150" width="130" height="58" rx="7" fill="#f1f3f5" stroke="#495057" stroke-width="1.6"/>
+<text x="1397.0" y="176.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">Encoder</text>
+<text x="1397.0" y="191.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">(optional)</text>
+<path d="M964,179.0 L988,179.0" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_pan)"/>
+<path d="M1140,179.0 L1164,179.0" fill="none" stroke="#2b8a3e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_pan)"/>
+<text x="1236" y="228" font-size="11" text-anchor="middle" fill="#868e96">UI: tuning, menus</text>
+<rect x="854" y="360" width="84" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="896.0" y="386.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">AR</text>
+<text x="896.0" y="401.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">blanker</text>
+<rect x="952" y="360" width="96" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="1000.0" y="378.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">Demod</text>
+<text x="1000.0" y="393.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">AM SAM SSB</text>
+<text x="1000.0" y="408.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">CW NFM</text>
+<path d="M938,389.0 L950,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="1062" y="360" width="70" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="1097.0" y="393.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">Notch</text>
+<path d="M1048,389.0 L1060,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="1146" y="360" width="62" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="1177.0" y="393.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">NR</text>
+<path d="M1132,389.0 L1144,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="1222" y="360" width="64" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="1254.0" y="393.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">AGC</text>
+<path d="M1208,389.0 L1220,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="1300" y="360" width="62" height="58" rx="7" fill="#fff0f6" stroke="#c2255c" stroke-width="1.6"/>
+<text x="1331.0" y="393.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">I2S</text>
+<path d="M1286,389.0 L1298,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<rect x="1380" y="354" width="86" height="70" rx="7" fill="#f1f3f5" stroke="#495057" stroke-width="1.6"/>
+<text x="1423.0" y="378.5" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">NS4168</text>
+<text x="1423.0" y="393.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">amp</text>
+<text x="1423.0" y="408.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">→ speaker</text>
+<path d="M1362,389.0 L1378,389.0" fill="none" stroke="#c2255c" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<text x="1150" y="350" font-size="11" text-anchor="middle" fill="#868e96">volume, mute</text>
+<rect x="854" y="470" width="120" height="52" rx="7" fill="#fff9db" stroke="#f08c00" stroke-width="1.6"/>
+<text x="914.0" y="493.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">FT8 decoder</text>
+<text x="914.0" y="508.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">→ screen</text>
+<rect x="990" y="470" width="150" height="52" rx="7" fill="#fff9db" stroke="#f08c00" stroke-width="1.6"/>
+<text x="1065.0" y="493.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">microSD recording</text>
+<text x="1065.0" y="508.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">I/Q · audio</text>
+<rect x="1156" y="470" width="150" height="52" rx="7" fill="#fff9db" stroke="#f08c00" stroke-width="1.6"/>
+<text x="1231.0" y="493.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">USB: audio or I/Q</text>
+<text x="1231.0" y="508.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">+ CAT (TS-2000)</text>
+<rect x="1322" y="470" width="140" height="52" rx="7" fill="#f1f3f5" stroke="#495057" stroke-width="1.6"/>
+<text x="1392.0" y="493.0" font-size="12" font-weight="bold" text-anchor="middle" fill="#212529">Wi-Fi</text>
+<text x="1392.0" y="508.0" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#212529">NTP time</text>
+<path d="M940,418 L940,440 L914,440 L914,468" fill="none" stroke="#c2255c" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<path d="M940,440 L1065,440 L1065,468" fill="none" stroke="#c2255c" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<path d="M1065,440 L1231,440 L1231,468" fill="none" stroke="#c2255c" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#a_ch)"/>
+<text x="1300" y="436" font-size="10.5" text-anchor="start" fill="#c2255c">I/Q 48 kS/s; audio after AGC</text>
+<line x1="20" y1="584" x2="50" y2="584" stroke="#1c7ed6" stroke-width="4"/>
+<text x="58" y="588" font-size="12" text-anchor="start" fill="#212529">RF / ADC data</text>
+<line x1="177" y1="584" x2="207" y2="584" stroke="#2b8a3e" stroke-width="4"/>
+<text x="215" y="588" font-size="12" text-anchor="start" fill="#212529">panorama stream</text>
+<line x1="349" y1="584" x2="379" y2="584" stroke="#c2255c" stroke-width="4"/>
+<text x="387" y="588" font-size="12" text-anchor="start" fill="#212529">channel stream</text>
+<line x1="513" y1="584" x2="543" y2="584" stroke="#e03131" stroke-width="4"/>
+<text x="551" y="588" font-size="12" text-anchor="start" fill="#212529">61.44 MHz clock</text>
+<line x1="685" y1="584" x2="715" y2="584" stroke="#868e96" stroke-width="4"/>
+<text x="723" y="588" font-size="12" text-anchor="start" fill="#212529">control</text>
+</svg>

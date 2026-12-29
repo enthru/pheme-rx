@@ -1,0 +1,76 @@
+// Pheme-RX pin constraints, Sipeed Tang Nano 20K (GW2AR-LV18QN88C8/I7)
+// All header banks are 3.3 V.
+
+IO_LOC  "clk27" 4;
+IO_PORT "clk27" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// ---- AD9226 module: left header ----
+IO_LOC  "clk_ext" 56;            // external 61.44 MHz oscillator (right header; onboard amp BCLK input, amp kept off)
+IO_PORT "clk_ext" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC  "pa_en"   51;            // onboard MAX98357A enable: held low (amp off)
+IO_PORT "pa_en"   IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_LOC  "adc_d[11]" 73;          // MSB (AD9226 "BIT 1")
+IO_LOC  "adc_d[10]" 74;
+IO_LOC  "adc_d[9]"  75;
+IO_LOC  "adc_d[8]"  85;          // shared with SD slot D1: keep the microSD slot empty
+IO_LOC  "adc_d[7]"  77;
+IO_LOC  "adc_d[6]"  27;
+IO_LOC  "adc_d[5]"  28;
+IO_LOC  "adc_d[4]"  25;          // this AD9226 module puts D4 on its BIT9 pad and D3 on BIT8:
+IO_LOC  "adc_d[3]"  26;          // wired by signal, BIT9 pad -> 25, BIT8 pad -> 26
+IO_LOC  "adc_d[2]"  29;
+IO_LOC  "adc_d[1]"  30;
+IO_LOC  "adc_d[0]"  31;          // LSB (AD9226 "BIT 12")
+IO_PORT "adc_d[11]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[10]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[9]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[8]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[7]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[6]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[5]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[4]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[3]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[2]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[1]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+IO_PORT "adc_d[0]"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// ---- ESP32-S3 link: right header ----
+IO_LOC  "spi_sck"   76;          // GCLK-capable pin
+IO_PORT "spi_sck"   IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+IO_LOC  "spi_io[0]" 42;          // ESP32 GPIO6  (MOSI / D0)
+IO_LOC  "spi_io[1]" 41;          // ESP32 GPIO7  (MISO / D1)
+IO_LOC  "spi_io[2]" 48;          // ESP32 GPIO15 (WP   / D2)
+IO_LOC  "spi_io[3]" 71;          // ESP32 GPIO16 (HD   / D3). Not 49: LCD_BL net holds it high
+# DRIVE=4: with 8 mA the four lines switching together put spikes on CS
+IO_PORT "spi_io[0]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+IO_PORT "spi_io[1]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+IO_PORT "spi_io[2]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+IO_PORT "spi_io[3]" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+IO_LOC  "spi_cs_n"  86;          // ESP32 GPIO44
+IO_PORT "spi_cs_n"  IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "drdy"      72;          // ESP32 GPIO14
+IO_PORT "drdy"      IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_LOC  "adc_otr"   80;          // AD9226 OTR (SD slot D2 line, keep the slot empty)
+IO_PORT "adc_otr"   IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// ---- onboard LEDs (active low) ----
+IO_LOC  "led_n[0]" 15;
+IO_LOC  "led_n[1]" 17;
+IO_LOC  "led_n[2]" 18;
+IO_LOC  "led_n[3]" 19;
+IO_LOC  "led_n[4]" 20;
+IO_PORT "led_n[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led_n[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led_n[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led_n[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led_n[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+
+// ---- configuration flash (MSPI, user I/O after configuration: gowin_pack --mspi_as_gpio) ----
+IO_LOC  "flash_clk"  59;
+IO_LOC  "flash_cs_n" 60;
+IO_LOC  "flash_mosi" 61;
+IO_LOC  "flash_miso" 62;
+IO_PORT "flash_clk"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "flash_cs_n" IO_TYPE=LVCMOS33 PULL_MODE=UP DRIVE=4;
+IO_PORT "flash_mosi" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=4;
+IO_PORT "flash_miso" IO_TYPE=LVCMOS33 PULL_MODE=UP;

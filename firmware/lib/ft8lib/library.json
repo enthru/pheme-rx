@@ -1,0 +1,7 @@
+{
+  "name": "ft8lib",
+  "version": "0.0.0+9fec6ca",
+  "description": "FT8/FT4 decoder by Karlis Goba (https://github.com/kgoba/ft8_lib), MIT. Vendored: ft8/, fft/ (kiss_fft), common/common.h; monitor is reimplemented in src/ft8_rx.cpp for complex input.",
+  "license": "MIT",
+  "build": { "flags": ["-O2", "-Wno-unused-variable", "-Wno-unused-function"] }
+}
