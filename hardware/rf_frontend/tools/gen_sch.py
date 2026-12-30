@@ -122,6 +122,13 @@ ROOT_UUID = uid('root')
 REFCOUNT = defaultdict(int)
 LIBSYMS = {}
 ALLPARTS = []        # for the BOM/netlist checks
+CUR = {'blk': None, 'tag': {}}   # current PCB block and role of the parts being drawn
+
+def block(name):
+    CUR['blk'] = name; CUR['tag'] = {}
+
+def tag(**kw):
+    CUR['tag'] = kw
 
 def libsym(lib_id):
     if lib_id not in LIBSYMS:
@@ -129,6 +136,16 @@ def libsym(lib_id):
         path = os.path.join(PRJ, NAME + '.kicad_sym') if lib == NAME else None
         LIBSYMS[lib_id] = sexp.flat_symbol(lib, name, path)
     return LIBSYMS[lib_id]
+
+def sym_rects(node):
+    out = []
+    for e in node:
+        if isinstance(e, list) and e:
+            if e[0] == 'rectangle':
+                out.append((sexp.find(e, 'start')[2], sexp.find(e, 'end')[2]))
+            elif e[0] == 'symbol':
+                out += sym_rects(e)
+    return out
 
 def xform(px, py, x, y, ang, mirror=False):
     a = math.radians(ang)
@@ -168,13 +185,14 @@ class Sheet:
         horiz = (ang % 180) == 90
         if len(pins) <= 2 and not power:
             if horiz:
-                rp, vp = (x, r(y - 2.54), 0), (x, r(y + 2.54), 0)
+                rp, vp = (x, r(y - 2.54), 90), (x, r(y + 2.54), 90)
             else:
                 rp, vp = (r(x + 2.54), r(y - 1.27), 0), (r(x + 2.54), r(y + 1.27), 0)
             just = [] if horiz else [[S('justify'), S('left')]]
         else:
-            top = max(ys) if not horiz else max(xs)
-            bot = min(ys) if not horiz else min(xs)
+            ry = [float(v) for rc in sym_rects(sym) for v in rc]
+            top = max(ys + ry) if not horiz else max(xs)
+            bot = min(ys + ry) if not horiz else min(xs)
             rp, vp = (x, r(y - top - 1.27), 0), (x, r(y - bot + 1.27), 0)
             just = []
         def prop(k, v, at, hide=False, j=()):
@@ -208,7 +226,8 @@ class Sheet:
                 self.label(net, px, py, (pang + 180) % 360)
         if not power:
             ALLPARTS.append(dict(ref=ref, value=value, fp=fp, lib=lib_id, dnp=dnp, sheet=self.name,
-                                 nets={k: v for k, v in nets.items()}, fields=fields or {}))
+                                 nets={k: v for k, v in nets.items()}, fields=fields or {},
+                                 blk=CUR['blk'], tag=dict(CUR['tag'])))
         return {k: v[0][:2] for k, v in abs_pins.items()}
 
     def power(self, kind, x, y, ang=0):
@@ -321,9 +340,12 @@ def gnd(sh, x, y):
 # ---------------------------------------------------------------------------
 # LC filter drawn with wires
 # ---------------------------------------------------------------------------
+PITCH = 7.62   # vertical spacing of parallel horizontal parts
+PITCH_X = 10.16   # spacing of shunt columns, leaves room for reference and value text
+
 def draw_filter(sh, name, x0, y0, net_in, net_out, title):
     els = json.load(open(os.path.join(HERE, 'values', name + '.json')))
-    if title: sh.text(title, x0, r(y0 - 16.51), 1.6)
+    if title: sh.text(title, x0, r(y0 - 22.86), 1.6)
     x = x0
     sh.label(net_in, x, y0, 180)
     taps = [x]                 # main-line points of the current node
@@ -335,37 +357,43 @@ def draw_filter(sh, name, x0, y0, net_in, net_out, title):
         """parts: list of ('L'|'C', value) stacked from the main line down to GND"""
         sh.wire(xc, y0, xc, r(y0 + 2.54))
         yy = r(y0 + 2.54)
-        for kind, v in parts:
+        ei, t, ci = CUR['col']
+        for k, (kind, v) in enumerate(parts):
+            tag(el=ei, t=t, sub=kind, n=ci, depth=k)
             vpart(sh, kind, v, xc, r(yy + 3.81))
             yy = r(yy + 7.62)
         gnd(sh, xc, yy)
     for e in els:
         t = e['type']
         caps = e.get('C', [])
+        ei = els.index(e)
         if t in ('shC', 'shL', 'shLCs', 'shLCp'):
             x = r(x + 2.54)
             if t == 'shLCs' and len(caps) > 1:
                 # L down to a middle node, parallel caps from it to GND
                 taps.append(x)
                 sh.wire(x, y0, x, r(y0 + 2.54))
+                tag(el=ei, t=t, sub='L', n=0)
                 vpart(sh, 'L', e['L'], x, r(y0 + 6.35))
                 ym = r(y0 + 10.16)
                 for j, c in enumerate(caps):
-                    xj = r(x + j * 5.08)
-                    if j: sh.wire(r(x + (j - 1) * 5.08), ym, xj, ym)
+                    xj = r(x + j * PITCH_X)
+                    if j: sh.wire(r(x + (j - 1) * PITCH_X), ym, xj, ym)
+                    tag(el=ei, t=t, sub='C', n=j)
                     vpart(sh, 'C', c, xj, r(ym + 3.81))
                     gnd(sh, xj, r(ym + 7.62))
-                x = r(x + (len(caps) - 1) * 5.08 + 2.54)
+                x = r(x + (len(caps) - 1) * PITCH_X + 2.54)
             else:
                 if t == 'shC': cols = [[('C', c)] for c in caps]
                 elif t == 'shL': cols = [[('L', e['L'])]]
                 elif t == 'shLCs': cols = [[('L', e['L']), ('C', caps[0])]]
                 else: cols = [[('L', e['L'])]] + [[('C', c)] for c in caps]
                 for i, col in enumerate(cols):
-                    xc = r(x + i * 5.08)
+                    xc = r(x + i * PITCH_X)
                     taps.append(xc)
+                    CUR['col'] = (ei, t, i)
                     shunt_col(xc, col)
-                x = r(x + (len(cols) - 1) * 5.08 + 2.54)
+                x = r(x + (len(cols) - 1) * PITCH_X + 2.54)
             taps.append(x)
         else:
             # series element(s) between this node (at x) and the next (x + 7.62)
@@ -376,11 +404,13 @@ def draw_filter(sh, name, x0, y0, net_in, net_out, title):
             elif t == 'seLCs': raise NotImplementedError
             taps.append(x)
             close_node()
+            tag(el=ei, t=t, sub=main[0], n=0)
             hpart(sh, main[0], main[1], x, y0)
             xb = r(x + 7.62)
             for i, (kind, v) in enumerate(extra):
-                yy = r(y0 - 5.08 * (i + 1))
-                sh.wire(x, r(yy + 5.08), x, yy); sh.wire(xb, r(yy + 5.08), xb, yy)
+                yy = r(y0 - PITCH * (i + 1))
+                sh.wire(x, r(yy + PITCH), x, yy); sh.wire(xb, r(yy + PITCH), xb, yy)
+                tag(el=ei, t=t, sub=kind, n=i + 1)
                 hpart(sh, kind, v, x, yy)
             x = xb
             taps[:] = [x]
@@ -388,6 +418,7 @@ def draw_filter(sh, name, x0, y0, net_in, net_out, title):
     taps.append(x)
     close_node()
     sh.label(net_out, x, y0, 0)
+    tag()
     return x
 
 # ---------------------------------------------------------------------------
@@ -408,48 +439,58 @@ def relay(sh, x, y, nets, coil):
     sh.power('+5V', ax, ay, 0)
     return pins
 
-def dc_block(sh, x, y, net_a, net_b, big='4.7u'):
-    """big electrolytic-free DC block: X7R in parallel with C0G, drawn horizontally."""
-    sh.label(net_a, x, y, 180)
+def dc_block(sh, x, y, net_a, net_b, big='4.7u', la=True, lb=True):
+    """DC block: X7R in parallel with C0G, drawn horizontally from (x, y) to (x + 7.62, y)."""
+    if la: sh.label(net_a, x, y, 180)
+    old = dict(CUR['tag'])
+    tag(role='dc', n=0, **old)
     hpart(sh, 'C', {'4.7u': 4.7e-6, '100n': 100e-9, '1n': 1e-9}[big], x, y,
           fp=FP_C0805 if big == '4.7u' else FP_C)
     if big != '1n':
-        sh.wire(x, y, x, r(y - 5.08)); sh.wire(r(x + 7.62), y, r(x + 7.62), r(y - 5.08))
-        hpart(sh, 'C', 1e-9, x, r(y - 5.08))
-    sh.label(net_b, r(x + 7.62), y, 0)
+        sh.wire(x, y, x, r(y - PITCH)); sh.wire(r(x + 7.62), y, r(x + 7.62), r(y - PITCH))
+        tag(role='dc', n=1, **old)
+        hpart(sh, 'C', 1e-9, x, r(y - PITCH))
+    CUR['tag'] = old
+    if lb: sh.label(net_b, r(x + 7.62), y, 0)
 
 def amp_block(sh, x, y, name, value, net_in, net_out, en_net, chokes, big, note):
     """MMIC with DC blocks, two-stage bias choke, switched and filtered 5 V supply."""
-    sh.text(note, x, r(y - 40.64), 1.6)
-    dc_block(sh, x, y, net_in, f'{name}_RFIN', big)
+    sh.text(note, x, r(y + 15.24), 1.6)
     ux = r(x + 22.86)
+    tag(side='in')
+    dc_block(sh, x, y, net_in, None, big, lb=False)
+    sh.wire(r(x + 7.62), y, r(ux - 7.62), y)
+    tag(role='mmic')
     p = sh.part(f'{NAME}:MMIC_SOT89', 'U', value, ux, y, 0,
                 nets={'1': f'{name}_RFIN', '2': 'GND', '3': f'{name}_DC'}, label_pins=False)
-    sh.label(f'{name}_RFIN', *p['1'], 180)
     gx, gy = p['2']; gnd(sh, gx, gy)
     ox, oy = p['3']
-    sh.label(f'{name}_DC', ox, oy, 0)
-    dc_block(sh, r(ox + 10.16), y, f'{name}_DC', net_out, big)
-    # bias: pin 3 <- L1 (small) <- L2 (big) <- Rbias <- filtered switched 5 V
     bx = r(ox + 2.54); by = r(y - 5.08)
-    sh.label(f'{name}_DC', bx, r(by + 2.54), 270)
-    sh.wire(bx, r(by + 2.54), bx, by)
+    sh.wire(ox, y, bx, y); sh.wire(bx, y, r(ox + 10.16), y)
+    tag(side='out')
+    dc_block(sh, r(ox + 10.16), y, None, net_out, big, la=False)
+    # bias: pin 3 <- L1 (small) <- L2 (big) <- Rbias <- filtered switched 5 V
+    sh.wire(bx, y, bx, by)
     yy = by
-    for v in chokes:   # upward chain
+    for i, v in enumerate(chokes):   # upward chain
+        tag(role='choke', n=i)
         vpart(sh, 'L', v, bx, r(yy - 3.81), fields={'Note': 'bias choke, SRF above band' if v < 1.5e-6 else 'bias choke, >=60 mA'})
         yy = r(yy - 7.62)
+    tag(role='rbias')
     sh.part('Device:R', 'R', '0R', bx, r(yy - 3.81), 0, fp=FP_R0805, fields={'Note': 'bias resistor: 0R for 5 V device voltage, check datasheet'})
     yy = r(yy - 7.62)
     sh.label(f'{name}_VB', bx, yy, 90)
     # decoupling at the bias node
     cx = r(bx + 12.7)
     for i, (v, fp) in enumerate(((10e-6, FP_C0805), (100e-9, FP_C), (1e-9, FP_C))):
-        xc = r(cx + i * 5.08)
+        xc = r(cx + i * PITCH_X)
         sh.label(f'{name}_VB', xc, r(yy + 5.08), 90)
+        tag(role='dec', n=i)
         vpart(sh, 'C', v, xc, r(yy + 8.89), fp=fp)
         gnd(sh, xc, r(yy + 12.7))
     # P-MOSFET high-side switch driven by the relay driver output (active low)
     qx = r(x + 5.08); qy = r(y - 30.48)
+    tag(role='q')
     q = sh.part('Transistor_FET:AO3401A', 'Q', 'AO3401A', qx, qy, 0,
                 nets={'1': en_net, '2': '+5V', '3': f'{name}_SW'}, label_pins=False,
                 fields={'Note': 'P-MOSFET, Vgs(th) < 1.3 V; DMG2305UX also fits'})
@@ -458,13 +499,16 @@ def amp_block(sh, x, y, name, value, net_in, net_out, en_net, chokes, big, note)
     sh.label(en_net, *q['1'], 180)
     dx, dy = q['3']; sh.label(f'{name}_SW', dx, dy, 90)
     # gate pull-up
+    tag(role='rg')
     hpart(sh, 'R', '10k', r(qx - 22.86), r(qy - 10.16))
     sh.label('+5V', r(qx - 22.86), r(qy - 10.16), 180)
     sh.label(en_net, r(qx - 15.24), r(qy - 10.16), 0)
     # ferrite from switch to bias node
-    hpart(sh, 'FB', '600R@100MHz', r(qx + 10.16), r(qy - 10.16))
-    sh.label(f'{name}_SW', r(qx + 10.16), r(qy - 10.16), 180)
-    sh.label(f'{name}_VB', r(qx + 17.78), r(qy - 10.16), 0)
+    tag(role='fb')
+    hpart(sh, 'FB', '600R@100MHz', r(qx + 12.7), r(qy - 10.16))
+    sh.label(f'{name}_SW', r(qx + 12.7), r(qy - 10.16), 180)
+    sh.label(f'{name}_VB', r(qx + 20.32), r(qy - 10.16), 0)
+    tag()
 
 def lbl_part(sh, *a, **k):
     return sh.part(*a, **k)
@@ -475,6 +519,7 @@ def lbl_part(sh, *a, **k):
 def sheet_input_hf():
     sh = Sheet('input_hf', 'input_hf.kicad_sch', 'Input, attenuator, band split, HF path')
     # --- antenna input
+    block('in')
     y = 40.64
     sh.text('ANTENNA IN, DC BLOCK,\nPROTECTION (DNP)', 20, 22, 1.6)
     j = sh.part('Connector:Conn_Coaxial', 'J', 'SMA ANT', 25.4, y, 0,
@@ -487,10 +532,11 @@ def sheet_input_hf():
     gnd(sh, 40.64, r(y + 3.81))
     dc_block(sh, 50.8, y, 'ANT', 'ATT_IN', '4.7u')
     for i, (a1, a2) in enumerate((('1', '2'), ('2', '1'))):
-        xd = r(71.12 + i * 7.62)
-        sh.part('Device:D', 'D', 'BAV199 (DNP)', xd, r(y + 7.62), 90, fp='Diode_SMD:D_SOD-323', dnp=True,
+        xd = r(71.12 + i * 12.7)
+        sh.part('Device:D', 'D', 'BAV199', xd, r(y + 7.62), 90, fp='Diode_SMD:D_SOD-323', dnp=True,
                 nets={a1: 'ATT_IN', a2: 'GND'})
     # --- PE4312
+    block('att')
     sh.text('STEP ATTENUATOR 0..31.5 dB\nserial mode, power-up 0 dB', 105, 22, 1.6)
     ux, uy = 132.08, 48.26
     u = sh.part(f'{NAME}:PE4312', 'U', 'PE4312', ux, uy, 0,
@@ -504,14 +550,17 @@ def sheet_input_hf():
     sh.label('PE_C16', 152.4, 66.04, 180)
     gnd(sh, 160.02, 66.04)
     for i, (v, fp) in enumerate(((100e-9, FP_C), (100e-12, FP_C))):
-        xc = r(167.64 + i * 5.08)
+        xc = r(167.64 + i * 10.16)
         sh.label('+3V3', xc, r(uy - 7.62), 90)
         vpart(sh, 'C', v, xc, r(uy - 3.81), fp=fp)
         gnd(sh, xc, uy)
     # --- band split relays
     sh.text('BAND SPLIT (relays off = HF)', 200, 22, 1.6)
+    block('k_split_in')
     relay(sh, 215.9, 45.72, {'11': 'ATT_OUT', '12': 'HF_IN', '14': 'VHF_IN'}, 'BAND_N')
+    block('k_split_out')
     relay(sh, 254.0, 45.72, {'11': 'OUT_RF', '12': 'HF_OUT', '14': 'VHF_OUT'}, 'BAND_N')
+    block('out')
     sh.text('OUTPUT TO ADC', 285, 22, 1.6)
     dc_block(sh, 287.02, 40.64, 'OUT_RF', 'OUT', '4.7u')
     j2 = sh.part('Connector:Conn_Coaxial', 'J', 'SMA OUT (ADC)', 317.5, 40.64, 0, mirror=True,
@@ -521,31 +570,44 @@ def sheet_input_hf():
     gx, gy = j2['2']; gnd(sh, gx, gy)
     # --- MW broadcast HPF (optional)
     sh.text('MW BROADCAST HPF (optional: without K and filter fit R = 0R)', 20, 88, 2)
+    block('k_bcb')
     relay(sh, 33.02, 106.68, {'11': 'HF_IN', '12': 'BCB_BYP', '22': 'BCB_BYP', '14': 'BCB_FIN', '24': 'BCB_FOUT', '21': 'LPF_IN'}, 'BCB_N')
     sh.part('Device:R', 'R', '0R (DNP)', 33.02, 127.0, 90, fp=FP_R0805, dnp=True, nets={'1': 'HF_IN', '2': 'LPF_IN'})
+    block('hpf_bcb')
     draw_filter(sh, 'hpf_bcb', 60.96, 111.76, 'BCB_FIN', 'BCB_FOUT', 'HPF 1.8 MHz (pass >= 1.8 MHz, >= 35 dB below 1.5 MHz)')
     # --- 30 MHz LPF
+    block('lpf30')
     draw_filter(sh, 'lpf30', 20.32, 165.1, 'LPF_IN', 'LPF_OUT', 'ELLIPTIC LPF 30 MHz (9th order): >= 50 dB from 40 MHz, >= 65 dB from 46 MHz')
     # --- HF amplifier with bypass
     sh.text('HF AMPLIFIER PHA-13LN+ (~20 dB) WITH BYPASS', 20, 205, 2)
+    block('k_hfa_in')
     relay(sh, 33.02, 241.3, {'11': 'LPF_OUT', '12': 'HFA_BYP', '14': 'HFA_I'}, 'HFA_N')
+    block('hfa')
     amp_block(sh, 66.04, 254.0, 'HFA', 'PHA-13LN+', 'HFA_I', 'HFA_O', 'HFA_N',
               [1e-6, 100e-6], '100n', 'chokes: 1 uH (near pin) + 100 uH; DC blocks 100 nF || 1 nF')
+    block('k_hfa_out')
     relay(sh, 172.72, 241.3, {'11': 'HF_OUT', '12': 'HFA_BYP', '14': 'HFA_O'}, 'HFA_N')
     return sh
 
 def sheet_vhf():
     sh = Sheet('vhf', 'vhf.kicad_sch', 'VHF entry: HPF, FM notch, LNA1, LNA2')
+    block('hpf_vhf')
     draw_filter(sh, 'hpf_vhf', 20.32, 45.72, 'VHF_IN', 'HPFV_OUT', 'VHF ENTRY HPF 46 MHz: >= 60 dB below 32 MHz (always in VHF path)')
     sh.text('FM BROADCAST NOTCH 87.5-108 MHz (>= 30 dB) WITH BYPASS', 20, 75, 2)
+    block('k_notch')
     relay(sh, 33.02, 101.6, {'11': 'HPFV_OUT', '12': 'NOTCH_BYP', '22': 'NOTCH_BYP', '14': 'NOTCH_FIN', '24': 'NOTCH_FOUT', '21': 'LNA1_SW'}, 'NOTCH_N')
+    block('bsf_fm')
     draw_filter(sh, 'bsf_fm', 60.96, 101.6, 'NOTCH_FIN', 'NOTCH_FOUT', 'band-stop 87.5-108 MHz, passes 48-72 and 118-175 MHz')
     sh.text('LNA1 PHA-13LN+ (~20 dB) WITH BYPASS', 20, 150, 2)
+    block('k_lna1_in')
     relay(sh, 33.02, 182.88, {'11': 'LNA1_SW', '12': 'LNA1_BYP', '14': 'LNA1_I'}, 'LNA1_N')
+    block('lna1')
     amp_block(sh, 66.04, 195.58, 'LNA1', 'PHA-13LN+', 'LNA1_I', 'LNA1_O', 'LNA1_N',
               [470e-9, 2.2e-6], '1n', 'chokes: 470 nH (near pin) + 2.2 uH; DC blocks 1 nF')
+    block('k_lna1_out')
     relay(sh, 172.72, 182.88, {'11': 'BANK_IN', '12': 'LNA1_BYP', '14': 'LNA1_O'}, 'LNA1_N')
     sh.text('LNA2 PHA-1+ (~20 dB), ALWAYS ON IN VHF MODE (powered with BAND_N)', 210, 150, 2)
+    block('lna2')
     amp_block(sh, 220.98, 195.58, 'LNA2', 'PHA-1+', 'BANK_OUT', 'VHF_OUT', 'BAND_N',
               [470e-9, 2.2e-6], '1n', 'chokes: 470 nH (near pin) + 2.2 uH; DC blocks 1 nF')
     return sh
@@ -570,7 +632,9 @@ def sheet_bank():
         b = 'BANK_OUT' if i == len(BANK) - 1 else f'BANK_{i + 1}'
         fi, fo = f'F{i + 1}_IN', f'F{i + 1}_OUT'
         sh.text(title, 50.8, r(y - 15.24), 2)
+        block(f'k_bank{i + 1}')
         relay(sh, 33.02, y, {'11': a, '12': f'BYP{i + 1}', '22': f'BYP{i + 1}', '14': fi, '24': fo, '21': b}, coil)
+        block(f'bank{i + 1}')
         if flt == 'saw':
             p = sh.part(f'{NAME}:TA2675A', 'FL', 'TA2675A', 101.6, r(y + 5.08), 0,
                         nets={'9': fi, '4': fo}, fields={'MPN': 'Tai-Saw TA2675A'}, label_pins=True)
@@ -582,13 +646,14 @@ def sheet_bank():
 
 def sheet_control():
     sh = Sheet('control', 'control.kicad_sch', 'Power, I2C expanders, relay drivers, wire pads')
+    block('ctl')
     # wire pads
     sh.text('WIRE PADS (2.54 mm holes)', 20, 22, 2)
     sh.part('Connector_Generic:Conn_01x06', 'J', 'PWR/I2C', 30.48, 45.72, 0, mirror=True,
             fp='Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical',
             nets={'1': '+5V', '2': 'GND', '3': 'SDA', '4': 'SCL', '5': 'INT1', '6': 'INT2'})
     for i, net in enumerate(('+5V', 'GND')):
-        xf = r(45.72 + i * 7.62)
+        xf = r(45.72 + i * 12.7)
         REFCOUNT['#FLG'] += 1
         sh.part('power:PWR_FLAG', '#FLG', 'PWR_FLAG', xf, 30.48, 0, fp='', ref=f'#FLG0{REFCOUNT["#FLG"]}', nets={'1': net})
     sh.text('1 +5V  2 GND  3 SDA  4 SCL  5 INT1  6 INT2\nto Tang Nano 20K: SDA pin 52, SCL pin 53', 20, 62, 1.27)
@@ -607,7 +672,7 @@ def sheet_control():
             nets={'1': '+5V', '3': '+5V', '2': 'GND', '5': '+3V3', '4': 'NC'}, fields={'MPN': 'AP2112K-3.3TRG1'})
     for i, (net, v, fp) in enumerate((('+5V', 22e-6, FP_C1206), ('+5V', 100e-9, FP_C), ('+5V', 1e-6, FP_C),
                                       ('+3V3', 1e-6, FP_C), ('+3V3', 10e-6, FP_C0805))):
-        xc = r(83.82 + i * 7.62)
+        xc = r(83.82 + i * 10.16)
         sh.label(net, xc, 55.88, 90)
         vpart(sh, 'C', v, xc, 59.69, fp=fp)
         gnd(sh, xc, 63.5)
@@ -644,7 +709,7 @@ def sheet_control():
         n = {'9': 'GND', '10': '+5V'}
         for i in range(8):
             n[str(1 + i)] = ins[i]; n[str(18 - i)] = outs[i]
-        sh.text('relay driver: TBD62083AFWG (or ULN2803ADWR), COM = +5V clamps the coils', 170, r(y - 30.48), 1.6)
+        sh.text('relay driver: TBD62083AFWG (or ULN2803ADWR), COM = +5V clamps the coils', 170, r(y - 17.78), 1.6)
         sh.part('Transistor_Array:ULN2803A', 'U', 'TBD62083AFWG', 190.5, y, 0,
                 fp='Package_SO:SOIC-18W_7.5x11.6mm_P1.27mm', nets=n,
                 fields={'MPN': 'TBD62083AFWG,EL', 'Alt': 'ULN2803ADWR'})
