@@ -6,7 +6,7 @@
 
 📖 [User guide](user-guide.en.md) · [Technical description](technical.en.md) · [wiring diagram](wiring.svg) · [Русский](../README.md)
 
-> This project was thrown together quickly, purely for fun, from modules that were already at hand, and its code was written with heavy use of LLMs. So no complaints about the circuit design or the code quality, please: they are what they are. For the best reception the receiver really needs an analog front end: band-pass filters per band and an LNA, as well as good shielding of some modules and components. The quality of the digital lines from the ADC to the FPGA and of the clock line matters a lot.
+> This project was thrown together quickly, purely for fun, from modules that were already at hand, and its code was written with heavy use of LLMs. So no complaints about the circuit design or the code quality, please: they are what they are. For the best reception the receiver really needs an analog front end: band-pass filters per band and an LNA ([a separate board](../hardware/rf_frontend/README.en.md)), as well as good shielding of some modules and components. The quality of the digital lines from the ADC to the FPGA and of the clock line matters a lot.
 
 A direct-sampling receiver for 0.01–30 MHz, and with a band-pass filter higher, in the upper Nyquist zones (up to 160 MHz: 6 m, FM broadcast, 2 m). AM, SAM, LSB, USB, CW, NFM, WFM with RDS and an FT8 decoder, a panorama up to 480 kHz wide with waterfall, recording to microSD, USB sound card and CAT.
 
@@ -42,6 +42,7 @@ This page is how to build and start it. How to use it is in the [user guide](use
 | **30 MHz low-pass filter** (7th order, ready-made or home-built) | mandatory at the input |
 | 4–8 Ω speaker, 1 W or more | audio |
 | optional: 15–20 dB LNA, rotary encoder, 1S Li-ion cell, microSD card, band-pass filters | gain on the upper bands / in the higher Nyquist zones, tuning knob, battery operation, recording, filtering per band / Nyquist zone |
+| optional: [front-end board](../hardware/rf_frontend/README.en.md) | attenuator, LPF and amplifier for HF, LNAs and 8 band-pass filters for VHF, switched over I2C |
 
 ## Wiring
 

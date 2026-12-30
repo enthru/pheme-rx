@@ -1,0 +1,100 @@
+# Pheme-RX analog front-end board
+
+📖 [Русский](README.md) · [Main quick start](../../docs/quickstart.en.md)
+
+A separate board between the antenna and the AD9226 module: step attenuator, 30 MHz LPF and amplifier for HF, entry HPF, FM notch, two LNAs and a bank of 8 band-pass filters for VHF. Everything is switched by relays over I2C from the Tang Nano 20K. The receiver also works without it, with a single 30 MHz LPF at the input (see the main quick start).
+
+Revision: **draft**. KiCad 10 project, 4 layers, 80×65 mm, parts on both sides.
+
+```
+SMA ANT ─► DC block ─► PE4312 0…31.5 dB ─► HF/VHF relay
+                                             │
+  HF:  ─► [HPF 1.8 MHz, bypass] ─► LPF 30 MHz (elliptic, 9th order) ─► [PHA-13LN+ ~20 dB, bypass] ─┐
+                                                                                                  │
+  VHF: ─► HPF 46 MHz ─► [notch 87.5–108, bypass] ─► [LNA1 PHA-13LN+ ~20 dB, bypass]                │
+          ─► bank: 2 m SAW | 6 m | 4 m | FM | VOR | air | marine | SATCOM | no filter              │
+          ─► LNA2 PHA-1+ ~20 dB ─────────────────────────────────────────────────────────────────┤
+                                                                                     HF/VHF relay ┘
+                                                                                          ─► DC block ─► SMA ADC
+```
+
+## Bands
+
+| Band | MHz | Path | Nyquist zone overlap at 61.44 MHz |
+|---|---|---|---|
+| LW, MW, HF | 0.01–30 | 30 MHz LPF, amplifier with bypass, MW broadcast HPF | — |
+| 6 m | 50–54 | band-pass | — |
+| 4 m and OIRT FM | 66–74 | band-pass | — |
+| FM broadcast | 87.5–108 | band-pass | stations whose frequencies add up to 184.32 MHz land on each other (87.5–96.8) |
+| VOR/ILS | 108–118 | band-pass + FM notch | lands on air band 127.8–137.8 (sum 245.76); the top of FM leaks in at 108–110 |
+| Air band, NOAA, Meteor | 118–138 | band-pass | 118–127.8 lands on itself, 127.8–137.8 on VOR |
+| 2 m | 144–148 | SAW TA2675A | — |
+| Marine | 156–162 | band-pass | — |
+| UHF SATCOM | 243–270 | band-pass | 243–248.5 lands on itself, clean from ~251 MHz |
+| anything else | 46–400 | "no filter" (all bank relays off) | all zones land on each other |
+
+Overlaps are a property of direct sampling at 61.44 MHz: the ADC folds any frequency f into the first zone, and two frequencies on either side of a zone boundary (a multiple of 30.72 MHz) end up in the same place. A band-pass filter suppresses the other zones, while pairs inside one passband both get through. The filters reject 30–100 dB out of band; on VHF the capacitance between relay contacts limits this to about 40–45 dB.
+
+## Control
+
+I2C, 3.3 V, 4.7 kΩ pull-ups on the board. Two PCA9555 with their pins used as outputs. At power-up the PCA9555 pins are inputs and 10 kΩ resistors hold the driver inputs low: all relays are off, the signal goes along the HF path through the LPF without the amplifier, the attenuator is at 0 dB.
+
+**PCA9555 0x20** (relay channels, 1 = on):
+
+| Bit | Port 0 | Port 1 |
+|---|---|---|
+| 0 | VHF (HF/VHF relays + LNA2 supply) | VOR/ILS |
+| 1 | MW broadcast HPF | air band |
+| 2 | HF amplifier (bypass relays + supply) | marine |
+| 3 | FM notch | LNA1 (bypass relays + supply) |
+| 4 | 2 m SAW | SATCOM |
+| 5 | 6 m | EXT_O1 |
+| 6 | 4 m | EXT_O2 |
+| 7 | FM broadcast | EXT_O3 |
+
+Turn on one bank relay at a time: the relays form a chain, and a relay that is off routes the signal past its filter.
+
+**PCA9555 0x21**: P0.0 — DATA, P0.1 — CLK, P0.2 — LE of the PE4312 attenuator (serial mode, 6 bits, MSB C16 first, then an LE pulse). The other 13 lines go to the EXT_IO1…13 pads.
+
+EXT_O1…3 are spare driver outputs (open drain, up to 500 mA, clamp diodes to +5 V) for external relays.
+
+## Connections and power
+
+| Pad | Goes to |
+|---|---|
+| +5V, GND | 5 V supply |
+| SDA, SCL | Tang Nano 20K, pins 52 and 53 |
+| INT1, INT2 | PCA9555 interrupts, optional |
+| SMA ANT | antenna |
+| SMA ADC | AD9226 module input |
+
+Current: logic about 5 mA, relays 23 mA each, PHA-13LN+ about 140 mA, PHA-1+ about 145 mA. An amplifier is powered together with its path. Worst case is VHF with both LNAs and the notch: about 0.43 A. The 4.5 V relay coils pull in from 3.6 V and the TBD62083 drivers drop almost nothing, so the board works with the supply sagging down to ~3.9 V.
+
+## Main parts
+
+| Part | Qty | Note |
+|---|---|---|
+| PE4312C-Z | 1 | attenuator, QFN-20 4×4 |
+| PCA9555PW | 2 | TSSOP-24 |
+| TBD62083AFWG,EL | 2 | SOIC-18W; ULN2803ADWR with the same pinout also fits |
+| Omron G6K-2F-Y DC4.5 | 16 | 15 without the MW broadcast HPF |
+| Mini-Circuits PHA-13LN+ | 2 | HF amplifier and LNA1 |
+| Mini-Circuits PHA-1+ | 1 | LNA2 |
+| Tai-Saw TA2675A | 1 | SAW 144–148 MHz |
+| AO3401A | 3 | amplifier supply switches |
+| AP2112K-3.3 | 1 | 3.3 V |
+| Molex 73251-1153 | 2 | edge-mount SMA |
+
+Filter inductors are high-Q wire-wound parts: 0805 (e.g. Coilcraft 0805HP) on VHF and in the LPF, 1210 in the 1.8 MHz HPF. Filter capacitors are C0G/NP0. Optional: the MW broadcast HPF (without it a 0 Ω jumper replaces the relay), the 4 m filter, input protection diodes.
+
+## Files
+
+| File | What |
+|---|---|
+| `rf_frontend.kicad_pro`, `*.kicad_sch` | KiCad project: input and HF, VHF, filter bank, control |
+| `rf_frontend.pdf` | schematic as PDF |
+| `rf_frontend.kicad_sym`, `rf_frontend.pretty/` | symbols for PE4312, TA2675A, MMIC and the TA2675A footprint |
+| `tools/filters.py` | LC filter synthesis against a mask, snapping to standard values, simulation with inductor Q; values in `tools/values/`, plots in `tools/plots/` |
+| `tools/gen_sch.py` | schematic generator from the description and the filter values |
+
+The schematic is generated by a script: edits made by hand in KiCad are overwritten the next time `gen_sch.py` runs.

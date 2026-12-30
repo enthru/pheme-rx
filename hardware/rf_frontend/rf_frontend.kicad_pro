@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "filename": "rf_frontend.kicad_pro",
+    "version": 1
+  },
+  "board": {},
+  "schematic": {},
+  "sheets": [
+    [
+      "b3385853-63f2-566a-87b8-79297d2d82f3",
+      "Root"
+    ],
+    [
+      "9d62ac64-1aa7-5faf-baa1-aac8be185c3c",
+      "Input, attenuator, band split, HF path"
+    ],
+    [
+      "c24902bc-ab25-5d65-b848-08722b48b600",
+      "VHF entry: HPF, FM notch, LNA1, LNA2"
+    ],
+    [
+      "fc8de703-8399-5488-b103-f5b92723156f",
+      "VHF band-pass bank (relay chain, all off = no filter)"
+    ],
+    [
+      "9f0545c4-f4de-5703-a24b-ec7398d480bd",
+      "Power, I2C expanders, relay drivers, wire pads"
+    ]
+  ],
+  "text_variables": {}
+}

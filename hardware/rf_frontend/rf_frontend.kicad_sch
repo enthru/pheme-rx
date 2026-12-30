@@ -1,0 +1,172 @@
+(kicad_sch
+	(version 20231120)
+	(generator "eeschema")
+	(generator_version "8.0")
+	(uuid "b3385853-63f2-566a-87b8-79297d2d82f3")
+	(paper "A4")
+	(title_block
+		(title "Pheme-RX RF front-end")
+		(company "Pheme-RX")
+		(rev "draft")
+		(comment 1 "HF: LPF 30 MHz + amp; VHF: HPF, FM notch, LNA, 8-way band-pass bank")
+		(comment 2 "Control: I2C (FPGA pins 52/53) -> 2x PCA9555 -> 2x TBD62083 -> 16x G6K-2F-Y")
+	)
+	(lib_symbols)
+	(sheet
+		(at 25.4 40.64)
+		(size 76.2 25.4)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9d62ac64-1aa7-5faf-baa1-aac8be185c3c")
+		(property "Sheetname" "Input, attenuator, band split, HF path"
+			(at 25.4 39.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "input_hf.kicad_sch"
+			(at 25.4 66.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rf_frontend"
+				(path "/b3385853-63f2-566a-87b8-79297d2d82f3"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 127 40.64)
+		(size 76.2 25.4)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "c24902bc-ab25-5d65-b848-08722b48b600")
+		(property "Sheetname" "VHF entry: HPF, FM notch, LNA1, LNA2"
+			(at 127 39.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "vhf.kicad_sch"
+			(at 127 66.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rf_frontend"
+				(path "/b3385853-63f2-566a-87b8-79297d2d82f3"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25.4 91.44)
+		(size 76.2 25.4)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "fc8de703-8399-5488-b103-f5b92723156f")
+		(property "Sheetname" "VHF/UHF band-pass bank (relay chain, all off = no filter)"
+			(at 25.4 90.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "vhf_bank.kicad_sch"
+			(at 25.4 117.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rf_frontend"
+				(path "/b3385853-63f2-566a-87b8-79297d2d82f3"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 127 91.44)
+		(size 76.2 25.4)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9f0545c4-f4de-5703-a24b-ec7398d480bd")
+		(property "Sheetname" "Power, I2C expanders, relay drivers, wire pads"
+			(at 127 90.74 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "control.kicad_sch"
+			(at 127 117.44 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "rf_frontend"
+				(path "/b3385853-63f2-566a-87b8-79297d2d82f3"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)
