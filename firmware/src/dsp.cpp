@@ -67,7 +67,7 @@ const char *modeName(Mode m)
 BwRange bandwidthRange(Mode m)
 {
     switch (m) {
-    case MODE_AM: case MODE_SAM: return {2000, 12000, 250, 0};
+    case MODE_AM: case MODE_SAM: return {2000, 16000, 250, 0};
     case MODE_CW:  return {50, 2000, 50, 1000};
     case MODE_NFM: return {5000, 20000, 500, 0};
     case MODE_WFM: return {50000, 200000, 10000, 0};
@@ -77,7 +77,7 @@ BwRange bandwidthRange(Mode m)
 
 const uint32_t *bandwidthPresets(Mode m)
 {
-    static const uint32_t am[]  = {6000, 9000, 4000, 0};
+    static const uint32_t am[]  = {6000, 9000, 12000, 16000, 4000, 0};
     static const uint32_t ssb[] = {2400, 2700, 3000, 1800, 0};
     static const uint32_t cw[]  = {500, 250, 1000, 0};
     static const uint32_t fm[]  = {12000, 16000, 8000, 0};

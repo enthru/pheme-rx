@@ -81,8 +81,8 @@ The pop-up has two tabs: FILTER (the passband) and NOISE. The FILTER button open
 
 **FILTER tab:**
 
-* **PRESET**: ready widths: AM 6 / 9 / 4 kHz, SSB 2.4 / 2.7 / 3.0 / 1.8 kHz, CW 500 / 250 / 1000 Hz, NFM 12 / 16 / 8 kHz, WFM 180 / 150 / 120 kHz.
-* **WIDTH**: any width with the slider: SSB 0.3–4 kHz in 50 Hz steps, CW 50–2000 Hz in 50 Hz steps, AM and SAM 2–12 kHz in 250 Hz steps, NFM 5–20 kHz in 500 Hz steps, WFM 50–200 kHz in 10 kHz steps. When the width equals a preset, that preset is highlighted.
+* **PRESET**: ready widths: AM 6 / 9 / 12 / 16 / 4 kHz, SSB 2.4 / 2.7 / 3.0 / 1.8 kHz, CW 500 / 250 / 1000 Hz, NFM 12 / 16 / 8 kHz, WFM 180 / 150 / 120 kHz.
+* **WIDTH**: any width with the slider: SSB 0.3–4 kHz in 50 Hz steps, CW 50–2000 Hz in 50 Hz steps, AM and SAM 2–16 kHz in 250 Hz steps, NFM 5–20 kHz in 500 Hz steps, WFM 50–200 kHz in 10 kHz steps. When the width equals a preset, that preset is highlighted.
 * **SHIFT**: passband shift (IF shift), up to ±1500 Hz in SSB and ±1000 Hz in CW, in 50 Hz steps: the passband moves away from interference while the tuned frequency stays. Plus is up in frequency. **RESET**: no shift. AM, SAM, NFM and WFM have no shift.
 
 The yellow band on the panorama and waterfall shows the passband with the shift and follows it live. A mode change selects the first preset and clears the shift. Memory channels and the band memory keep the width and shift. The narrowest CW widths are not exact: a 127-tap filter has gentle slopes, so 500 Hz is about 800 Hz wide at −6 dB.

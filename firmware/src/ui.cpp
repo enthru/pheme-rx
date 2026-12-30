@@ -3442,6 +3442,9 @@ bool begin()
         uint32_t preset = bandwidthPresets(st.mode)[st.bw_idx == BW_CUSTOM ? 0 : st.bw_idx];
         st.bw_hz = prefs.getULong("bwhz", preset);
         if (st.bw_hz < r.lo || st.bw_hz > r.hi) { st.bw_hz = preset; if (st.bw_idx == BW_CUSTOM) st.bw_idx = 0; }
+        // the index follows the stored width (the preset lists may have changed)
+        st.bw_idx = BW_CUSTOM;
+        for (int i = 0; bandwidthPresets(st.mode)[i]; i++) if (bandwidthPresets(st.mode)[i] == st.bw_hz) st.bw_idx = i;
         int sh = (int)prefs.getULong("shift", 32768) - 32768;
         st.shift = (int16_t)constrain(sh, -r.shift_max, r.shift_max);
     }
