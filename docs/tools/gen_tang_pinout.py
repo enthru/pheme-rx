@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Tang Nano 20K pinout (top view, USB left) -> docs/tang_pinout.svg. Pins from fpga/tangnano20k.cst."""
+"""Tang Nano 20K pinout (top view, USB left) -> docs/tang_pinout.svg (ru) and docs/tang_pinout.en.svg.
+Pins from fpga/tangnano20k.cst. Labels are written in Russian; EN maps them to English."""
 import os
-OUT = os.path.join(os.path.dirname(__file__), "..", "tang_pinout.svg")
+DOCS = os.path.join(os.path.dirname(__file__), "..")
 # Top header = right header in USB-up view, bottom = left header.
 C={'adc':'#1c7ed6','spi':'#2b8a3e','clk':'#e03131','otr':'#f08c00','drdy':'#ae3ec9','pwr':'#a61e4d','gnd':'#343a40','free':'#868e96'}
 top=[('5V','5V → ESP 5V','pwr'),('GND','GND → ESP','gnd'),('76','SCK → GPIO9','spi'),('80','OTR (АЦП)','otr'),
@@ -51,4 +52,19 @@ for k,t in L:
   o.append(f'<rect x="{lx}" y="{H-60}" width="26" height="6" fill="{C[k]}"/><text x="{lx+32}" y="{H-52}" font-size="13" fill="#212529">{t}</text>'); lx+=32+len(t)*7.0+28
 o.append(f'<text x="30" y="{H-22}" font-size="13" fill="#495057">(!) У этого модуля AD9226 D4 выведен на пад BIT9, D3 — на BIT8: подключать по сигналу. Пины 80 и 85 — линии слота SD, карту не вставлять.</text>')
 o.append('</svg>')
-open(OUT,'w').write('\n'.join(o))
+EN={
+ 'OTR (АЦП)':'OTR (ADC)','CLK 61.44 МГц':'CLK 61.44 MHz','PA_EN (внутр., не трогать)':'PA_EN (internal, leave free)',
+ 'D4 · пад BIT9 (!)':'D4 · pad BIT9 (!)','D3 · пад BIT8 (!)':'D3 · pad BIT8 (!)',
+ 'Tang Nano 20K — вид сверху, USB слева (Pheme-RX)':'Tang Nano 20K — top view, USB on the left (Pheme-RX)',
+ 'Номер на пине — ножка FPGA. Подписи — что подключено. Серые — не используются. Все сигналы 3.3 В.':
+   'Number on a pin = FPGA ball. Labels = what is connected. Grey = unused. All signals 3.3 V.',
+ 'пусто!':'empty!','→ к ESP32-S3':'→ to ESP32-S3','→ к AD9226':'→ to AD9226','D11…D0, BITn = пад модуля':'D11…D0, BITn = module pad',
+ 'данные АЦП':'ADC data','такт 61.44 МГц (тот же провод на CLK АЦП)':'61.44 MHz clock (same wire to ADC CLK)','OTR АЦП':'ADC OTR',
+ 'питание':'power','земля':'ground',
+ '(!) У этого модуля AD9226 D4 выведен на пад BIT9, D3 — на BIT8: подключать по сигналу. Пины 80 и 85 — линии слота SD, карту не вставлять.':
+   '(!) This AD9226 module puts D4 on pad BIT9 and D3 on BIT8: wire by signal. Pins 80 and 85 are SD slot lines: keep the microSD slot empty.'}
+svg='\n'.join(o)
+open(os.path.join(DOCS,'tang_pinout.svg'),'w').write(svg)
+for k in sorted(EN,key=len,reverse=True): svg=svg.replace(k,EN[k])
+assert not any('\u0400'<=c<='\u04ff' for c in svg), 'untranslated text left'
+open(os.path.join(DOCS,'tang_pinout.en.svg'),'w').write(svg)

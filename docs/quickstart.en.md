@@ -47,6 +47,10 @@ This page is how to build and start it. How to use it is in the [user guide](use
 
 ![Wiring](wiring.svg)
 
+Tang Nano 20K pinout, top view, USB on the left:
+
+![Tang Nano 20K pinout](tang_pinout.en.svg)
+
 All signals are 3.3 V, and all Tang Nano 20K header banks are 3.3 V too. **The grounds of all three boards must be connected. The quality of the ground wiring is important.**
 5 V for the other boards when running from the battery can be taken from a pin of the converter (I soldered to capacitor C26).
 
