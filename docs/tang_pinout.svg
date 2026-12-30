@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" font-family="DejaVu Sans,Arial,sans-serif">
+<rect width="1500" height="900" fill="#fff"/>
+<text x="30" y="40" font-size="24" font-weight="bold" fill="#212529">Tang Nano 20K — вид сверху, USB слева (Pheme-RX)</text>
+<text x="30" y="66" font-size="14" fill="#495057">Номер на пине — ножка FPGA. Подписи — что подключено. Серые — не используются. Все сигналы 3.3 В.</text>
+<rect x="250" y="330" width="960" height="250" rx="16" fill="#1e1f22" stroke="#000" stroke-width="2"/>
+<rect x="212" y="421.0" width="56" height="68" rx="8" fill="#adb5bd" stroke="#495057" stroke-width="2"/>
+<text x="240" y="460.0" font-size="13" text-anchor="middle" fill="#212529" transform="rotate(-90 240 455.0)">USB-C</text>
+<rect x="660.0" y="395.0" width="140" height="120" rx="6" fill="#343a40" stroke="#6c757d"/>
+<text x="730.0" y="450.0" font-size="17" text-anchor="middle" fill="#f1f3f5">GW2AR-18</text>
+<text x="730.0" y="473.0" font-size="12" text-anchor="middle" fill="#adb5bd">Tang Nano 20K</text>
+<rect x="1090" y="430.0" width="70" height="50" rx="4" fill="#495057" stroke="#868e96"/>
+<text x="1125" y="460.0" font-size="11" text-anchor="middle" fill="#ced4da">microSD</text>
+<text x="1125" y="497.0" font-size="11" text-anchor="middle" fill="#ff8787">пусто!</text>
+<circle cx="330" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="330" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">5V</text>
+<text x="334" y="316" font-size="13" fill="#a61e4d" font-weight="bold" transform="rotate(-60 334 316)">5V → ESP 5V</text>
+<circle cx="374" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="374" y="386" font-size="12" font-weight="bold" text-anchor="middle" fill="#fff" transform="rotate(-90 374 382)" dy="4">GND</text>
+<text x="378" y="316" font-size="13" fill="#343a40" font-weight="bold" transform="rotate(-60 378 316)">GND → ESP</text>
+<circle cx="418" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="418" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">76</text>
+<text x="422" y="316" font-size="13" fill="#2b8a3e" font-weight="bold" transform="rotate(-60 422 316)">SCK → GPIO9</text>
+<circle cx="462" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="462" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">80</text>
+<text x="466" y="316" font-size="13" fill="#f08c00" font-weight="bold" transform="rotate(-60 466 316)">OTR (АЦП)</text>
+<circle cx="506" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="506" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">42</text>
+<text x="510" y="316" font-size="13" fill="#2b8a3e" font-weight="bold" transform="rotate(-60 510 316)">IO0/MOSI → GPIO6</text>
+<circle cx="550" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="550" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">41</text>
+<text x="554" y="316" font-size="13" fill="#2b8a3e" font-weight="bold" transform="rotate(-60 554 316)">IO1/MISO → GPIO7</text>
+<circle cx="594" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="594" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">56</text>
+<text x="598" y="316" font-size="13" fill="#e03131" font-weight="bold" transform="rotate(-60 598 316)">CLK 61.44 МГц</text>
+<circle cx="638" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="638" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">54</text>
+<text x="642" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 642 316)">—</text>
+<circle cx="682" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="682" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">51</text>
+<text x="686" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 686 316)">PA_EN (внутр., не трогать)</text>
+<circle cx="726" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="726" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">48</text>
+<text x="730" y="316" font-size="13" fill="#2b8a3e" font-weight="bold" transform="rotate(-60 730 316)">IO2 → GPIO15</text>
+<circle cx="770" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="770" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">55</text>
+<text x="774" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 774 316)">—</text>
+<circle cx="814" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="814" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">49</text>
+<text x="818" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 818 316)">— (LCD_BL)</text>
+<circle cx="858" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="858" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">86</text>
+<text x="862" y="316" font-size="13" fill="#2b8a3e" font-weight="bold" transform="rotate(-60 862 316)">CS → GPIO44</text>
+<circle cx="902" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="902" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">79</text>
+<text x="906" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 906 316)">— (WS2812)</text>
+<circle cx="946" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="946" y="386" font-size="12" font-weight="bold" text-anchor="middle" fill="#adb5bd" transform="rotate(-90 946 382)" dy="4">GND</text>
+<circle cx="990" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="990" y="386" font-size="12" font-weight="bold" text-anchor="middle" fill="#adb5bd" transform="rotate(-90 990 382)" dy="4">3V3</text>
+<circle cx="1034" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="1034" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">72</text>
+<text x="1038" y="316" font-size="13" fill="#ae3ec9" font-weight="bold" transform="rotate(-60 1038 316)">DRDY → GPIO14</text>
+<circle cx="1078" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="1078" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">71</text>
+<text x="1082" y="316" font-size="13" fill="#2b8a3e" font-weight="bold" transform="rotate(-60 1082 316)">IO3 → GPIO16</text>
+<circle cx="1122" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="1122" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">53</text>
+<text x="1126" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 1126 316)">—</text>
+<circle cx="1166" cy="352" r="11" fill="#495057" stroke="#000"/>
+<text x="1166" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">52</text>
+<text x="1170" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 1170 316)">—</text>
+<circle cx="330" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="330" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">73</text>
+<text x="334" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 334 596)">D11 MSB · BIT1</text>
+<circle cx="374" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="374" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">74</text>
+<text x="378" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 378 596)">D10 · BIT2</text>
+<circle cx="418" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="418" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">75</text>
+<text x="422" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 422 596)">D9 · BIT3</text>
+<circle cx="462" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="462" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">85</text>
+<text x="466" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 466 596)">D8 · BIT4</text>
+<circle cx="506" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="506" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">77</text>
+<text x="510" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 510 596)">D7 · BIT5</text>
+<circle cx="550" cy="558" r="11" fill="#495057" stroke="#000"/>
+<text x="550" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">15</text>
+<text x="554" y="596" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(60 554 596)">— (LED0)</text>
+<circle cx="594" cy="558" r="11" fill="#495057" stroke="#000"/>
+<text x="594" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">16</text>
+<text x="598" y="596" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(60 598 596)">— (LED1)</text>
+<circle cx="638" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="638" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">27</text>
+<text x="642" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 642 596)">D6 · BIT6</text>
+<circle cx="682" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="682" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">28</text>
+<text x="686" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 686 596)">D5 · BIT7</text>
+<circle cx="726" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="726" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">25</text>
+<text x="730" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 730 596)">D4 · пад BIT9 (!)</text>
+<circle cx="770" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="770" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">26</text>
+<text x="774" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 774 596)">D3 · пад BIT8 (!)</text>
+<circle cx="814" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="814" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">29</text>
+<text x="818" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 818 596)">D2 · BIT10</text>
+<circle cx="858" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="858" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">30</text>
+<text x="862" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 862 596)">D1 · BIT11</text>
+<circle cx="902" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="902" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">31</text>
+<text x="906" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 906 596)">D0 LSB · BIT12</text>
+<circle cx="946" cy="558" r="11" fill="#495057" stroke="#000"/>
+<text x="946" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">17</text>
+<text x="950" y="596" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(60 950 596)">— (LED2)</text>
+<circle cx="990" cy="558" r="11" fill="#495057" stroke="#000"/>
+<text x="990" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">20</text>
+<text x="994" y="596" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(60 994 596)">— (LED5)</text>
+<circle cx="1034" cy="558" r="11" fill="#495057" stroke="#000"/>
+<text x="1034" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">19</text>
+<text x="1038" y="596" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(60 1038 596)">— (LED4)</text>
+<circle cx="1078" cy="558" r="11" fill="#495057" stroke="#000"/>
+<text x="1078" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">18</text>
+<text x="1082" y="596" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(60 1082 596)">— (LED3)</text>
+<circle cx="1122" cy="558" r="11" fill="#495057" stroke="#000"/>
+<text x="1122" y="536" font-size="12" font-weight="bold" text-anchor="middle" fill="#adb5bd" transform="rotate(-90 1122 532)" dy="4">3V3</text>
+<circle cx="1166" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="1166" y="536" font-size="12" font-weight="bold" text-anchor="middle" fill="#fff" transform="rotate(-90 1166 532)" dy="4">GND</text>
+<text x="1170" y="596" font-size="13" fill="#343a40" font-weight="bold" transform="rotate(60 1170 596)">GND → AD9226</text>
+<text x="50" y="210" font-size="15" font-weight="bold" fill="#2b8a3e">→ к ESP32-S3</text>
+<text x="50" y="230" font-size="13" fill="#495057">(JC4827W543)</text>
+<text x="50" y="720" font-size="15" font-weight="bold" fill="#1c7ed6">→ к AD9226</text>
+<text x="50" y="740" font-size="13" fill="#495057">D11…D0, BITn = пад модуля</text>
+<rect x="30" y="840" width="26" height="6" fill="#1c7ed6"/><text x="62" y="848" font-size="13" fill="#212529">данные АЦП</text>
+<rect x="160.0" y="840" width="26" height="6" fill="#e03131"/><text x="192.0" y="848" font-size="13" fill="#212529">такт 61.44 МГц (тот же провод на CLK АЦП)</text>
+<rect x="507.0" y="840" width="26" height="6" fill="#f08c00"/><text x="539.0" y="848" font-size="13" fill="#212529">OTR АЦП</text>
+<rect x="616.0" y="840" width="26" height="6" fill="#2b8a3e"/><text x="648.0" y="848" font-size="13" fill="#212529">quad SPI</text>
+<rect x="732.0" y="840" width="26" height="6" fill="#ae3ec9"/><text x="764.0" y="848" font-size="13" fill="#212529">DRDY</text>
+<rect x="820.0" y="840" width="26" height="6" fill="#a61e4d"/><text x="852.0" y="848" font-size="13" fill="#212529">питание</text>
+<rect x="929.0" y="840" width="26" height="6" fill="#343a40"/><text x="961.0" y="848" font-size="13" fill="#212529">земля</text>
+<text x="30" y="878" font-size="13" fill="#495057">(!) У этого модуля AD9226 D4 выведен на пад BIT9, D3 — на BIT8: подключать по сигналу. Пины 80 и 85 — линии слота SD, карту не вставлять.</text>
+</svg>

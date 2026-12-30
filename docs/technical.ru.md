@@ -55,7 +55,9 @@
 
 ![Схема подключения](wiring.svg)
 
-Схему генерирует `docs/tools/gen_wiring.py` (таблица `CONNECTIONS`).
+![Распиновка Tang Nano 20K](tang_pinout.svg)
+
+Схему подключения генерирует `docs/tools/gen_wiring.py` (таблица `CONNECTIONS`), распиновку — `docs/tools/gen_tang_pinout.py` (списки `top` и `bot`).
 
 ### 2.1 Особенности пинов Tang Nano 20K
 
