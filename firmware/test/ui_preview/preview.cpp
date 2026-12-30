@@ -446,6 +446,20 @@ int main()
     cmd("T380,30"); run(6); cmd("T89,125"); run(6); cmd("T404,117"); run(6); save("out/wf_default.ppm");
     cmd("T147,116"); run(6); cmd("T408,116"); run(120); save("out/wf_levels.ppm");
     cmd("T111,116"); run(6); cmd("T353,116"); run(6); cmd("T240,200"); run(6); save("out/wf_back.ppm"); cmd("T450,24"); run(6); cmd("T450,24"); run(6);
+    // waterfall palettes: DISPLAY -> PANORAMA -> COLORS (six buttons), then back to THEME
+    {
+        static const char *nm[6] = {"theme", "rgby", "turbo", "viridis", "inferno", "gray"};
+        for (int k = 1; k <= 6; k++) {
+            int t = k % 6;
+            static const int cx[6] = {127, 182, 237, 303, 378, 441};   // button centres (widths by name length)
+            char tap[16]; snprintf(tap, sizeof(tap), "T%d,198", cx[t]);
+            cmd("T380,30"); run(6); cmd("T89,125"); run(6); cmd(tap); run(6);
+            char f[32];
+            if (t == 2) save("out/view_colors.ppm");
+            cmd("T450,24"); run(6); cmd("T450,24"); run(120);
+            if (t) { snprintf(f, sizeof(f), "out/wf_%s.ppm", nm[t]); save(f); }
+        }
+    }
     // WFM on the FM broadcast band (MODE -> WFM, then 100.1 MHz)
     cmd("T90,250"); run(6); save("out/mode.ppm"); cmd("T279,164"); run(6); cmd("f100100000"); run(10);
     rds::reset(); feedRds("PHEME FM", "NOW PLAYING: ARTIST NAME WITH A RATHER LONG SONG TITLE - PHEME", 10);

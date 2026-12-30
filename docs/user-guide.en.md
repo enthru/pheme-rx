@@ -6,7 +6,7 @@ Everything you need to operate the receiver: screen, buttons, menus, modes, FT8,
 
 ---
 
-At power-up the logo shows for 3 seconds. The line under it: the FPGA link (`FPGA OK` or `NO FPGA`), the microSD card and its free space, the battery; below it the firmware build date.
+At power-up the logo shows for 3 seconds. The line under it: the FPGA link (`FPGA OK` or `NO FPGA`), the microSD card and its free space, the battery; below it the firmware build date and the author: enthru (Gleb Sushko).
 
 ## 1. Main screen
 
@@ -161,13 +161,14 @@ SETTINGS → WI-FI... Under the buttons: the network, its state and UTC time.
 
   A tap outside closes the pop-up: opened from PANORAMA, it returns to the page; opened by holding, to the panorama. New settings colour new lines; lines already drawn keep their colours. The values are saved. Defaults: +1 dB and 55 dB. The noise is tracked automatically, so the shelves follow it on a band change.
 * **SPLIT** (spectrum : waterfall): 1 : 1 / 1 : 2 / 1 : 3.
+* **COLORS:** waterfall palette: THEME (follows the screen theme), RGBY (classic: blue, green, yellow, red), TURBO, VIRIDIS, INFERNO, GRAY. The waterfall is cleared on a change.
 
 ### 4.3 Screen (SCREEN)
 
 ![Screen](img/ui-screen.png)
 
 * **BRIGHTNESS:** backlight 10 / 25 / 50 / 100 %. Below 100 % the backlight runs on PWM and its switch may cause interference; at 100 % there is no PWM.
-* **THEME:** colour theme: NIGHT (dark blue), LIGHT (light), PAPER (warm light, teal accent), EMBER (dark, amber accent). It changes the interface colours and the waterfall palette; the waterfall is cleared on a change.
+* **THEME:** colour theme: NIGHT (dark blue), LIGHT (light), PAPER (warm light, teal accent), EMBER (dark, amber accent). It changes the interface colours, and the waterfall palette when PANORAMA → COLORS is THEME; the waterfall is cleared on a change.
 * **INFO:** a load line at the bottom right of the spectrum: core 0, DSP share, core 1, audio underruns, battery. Amber when core 0 is above 85 %.
 
 ### 4.4 Bottom buttons (BUTTONS)
@@ -286,4 +287,4 @@ Stop any recording to the card first. The very first time the FPGA is flashed ov
 
 ## 10. What is saved
 
-Frequency, mode, bandwidth, volume, step, band memory and memory channels, the bottom bar buttons and carousel, AGC, NR, NB, AR, notch, squelch, panorama view, panorama width, brightness, theme, calibration, the Wi-Fi network and the USB mode are saved to flash 3 s after the last change and restored at power-up.
+Frequency, mode, bandwidth, volume, step, band memory and memory channels, the bottom bar buttons and carousel, AGC, NR, NB, AR, notch, squelch, panorama view, waterfall palette, panorama width, brightness, theme, calibration, the Wi-Fi network and the USB mode are saved to flash 3 s after the last change and restored at power-up.

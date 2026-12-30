@@ -136,6 +136,20 @@ static const Theme THEMES[] = {
 };
 static const int NTHEMES = sizeof(THEMES) / sizeof(THEMES[0]);
 static int theme_idx = 0;
+
+// Waterfall palettes (PANORAMA -> COLORS), weak to strong. THEME: the theme's
+// background and its six stops; the others are the same in every theme.
+struct WfPal { const char *name; int n; uint32_t s[9]; };
+static const WfPal WF_PALS[] = {
+    {"THEME", 0, {}},
+    {"RGBY", 5, {0x000000, 0x0000FF, 0x00FF00, 0xFFFF00, 0xFF0000}},
+    {"TURBO", 9, {0x30123B, 0x466BE3, 0x28BCEB, 0x32F298, 0xA4FC3C, 0xEECF3A, 0xFB7E21, 0xD02F05, 0x7A0403}},
+    {"VIRIDIS", 9, {0x440154, 0x472D7B, 0x3B528B, 0x2C728E, 0x21918C, 0x28AE80, 0x5EC962, 0xADDC30, 0xFDE725}},
+    {"INFERNO", 9, {0x000004, 0x210C4A, 0x57106E, 0x8A226A, 0xBC3754, 0xE45A31, 0xF98E09, 0xF9CB35, 0xFCFFA4}},
+    {"GRAY", 2, {0x000000, 0xFFFFFF}},
+};
+static const int NWFPAL = sizeof(WF_PALS) / sizeof(WF_PALS[0]);
+static int wfpal_idx = 0;
 static uint16_t C_BG, C_HDR_TOP, C_HDR_BOT, C_LINE, C_PANEL, C_PANEL_BD, C_BTN, C_BTN_BD, C_ITEM;
 static uint16_t C_TEXT, C_DIM, C_FAINT, C_ACC, C_ACC_DK, C_TRACE, C_GRID, C_SPEC_TOP, C_SPEC_BOT, C_FILL_TOP, C_FILL_BOT;
 static uint16_t C_WELL, C_UNDER, C_BAR_OFF, C_KEY, C_FREQ2;
@@ -480,17 +494,24 @@ static void frameEnd()
     fb_cur ^= 1;
 }
 
-static void buildTables()
+static void buildPalette()
 {
-    // waterfall: background, then the theme's stops (NIGHT: deep blue, blue, cyan, yellow, orange, white)
+    // THEME: background, then the theme's stops (NIGHT: deep blue, blue, cyan, yellow, orange, white)
     const Theme &th = THEMES[theme_idx];
-    const uint32_t stops[] = {th.bg, th.wf[0], th.wf[1], th.wf[2], th.wf[3], th.wf[4], th.wf[5]};
-    const int ns = sizeof(stops) / sizeof(stops[0]) - 1;
+    const WfPal &wp = WF_PALS[wfpal_idx];
+    const uint32_t theme_stops[] = {th.bg, th.wf[0], th.wf[1], th.wf[2], th.wf[3], th.wf[4], th.wf[5]};
+    const uint32_t *stops = wp.n ? wp.s : theme_stops;
+    const int ns = (wp.n ? wp.n : 7) - 1;
     for (int i = 0; i < 256; i++) {
         float t = i / 255.0f * ns;
         int k = std::min(ns - 1, (int)t);
         palette[i] = lerp(hex(stops[k]), hex(stops[k + 1]), t - k);
     }
+}
+
+static void buildTables()
+{
+    buildPalette();
     for (int y = 0; y < SPEC_H_MAX; y++) {
         float t = (float)y / (SPEC_H_MAX - 1);
         spec_bg[y] = lerp(C_SPEC_TOP, C_SPEC_BOT, t);
@@ -551,6 +572,17 @@ static void applyZoom(int z)
     for (int i = 0; i < LCD_W * WF_H; i++) wf_px[i] = palette[0];
     shown_center = -1;
     markDirty();
+    dirty |= D_AREA;
+}
+
+static void setWfPal(int i)
+{
+    wfpal_idx = constrain(i, 0, NWFPAL - 1);
+    buildPalette();
+    ringWritable();
+    wf_top = 0;
+    for (int i = 0; i < LCD_W * WF_H_MAX; i++) wf_px[i] = palette[0];   // old rows: the old colours
+    shown_center = -1;
     dirty |= D_AREA;
 }
 
@@ -626,7 +658,7 @@ enum { T_BACK = 95, T_RESET };
 enum { U_BACK = 97, U_START };
 static bool fpga_sure = false;
 static uint32_t test_next_ms = 0;
-enum { V_SPEED = 100 /* +0..3 */, V_SPLIT = 110 /* +0..2 */, V_BACK = 120, V_INFO = 125 /* +0..1 */, V_BRIGHT = 115 /* +0..3 (Item::extra is int8_t: codes < 128) */, V_THEME = 90 /* +0..NTHEMES-1 */, V_WFADJ = 124 };
+enum { V_SPEED = 100 /* +0..3 */, V_SPLIT = 110 /* +0..2 */, V_BACK = 120, V_INFO = 125 /* +0..1 */, V_BRIGHT = 115 /* +0..3 (Item::extra is int8_t: codes < 128) */, V_THEME = 90 /* +0..NTHEMES-1 */, V_WFPAL = 80 /* +0..NWFPAL-1 */, V_WFADJ = 124 };
 static char toast[24];                   // short message in the header (screenshot)
 static uint32_t toast_ms = 0;
 static uint16_t toast_c = 0;
@@ -756,7 +788,7 @@ static void rowFill(int x0, int x1, int y, int h, int gap, int n, const char *co
 
 static int sq_box_x, sq_box_y, sq_box_w, sq_box_h;
 static const int VIEW_IH = 38;                          // PANORAMA and SCREEN pages: rows as in the sections
-static int viewRow(int i) { return FP_R0 + i * 48; }
+static int viewRow(int i) { return FP_R0 + i * 43; }
 
 static void openPopup(Popup p, int btn)
 {
@@ -923,7 +955,8 @@ static void openPopup(Popup p, int btn)
         // SCREEN: brightness, theme, CPU load line; both: BACK
         pop_x = FP_X; pop_w = FP_W; pop_y = FP_Y; pop_h = FP_H;
         const int ih = VIEW_IH, gap = 5, x0 = pop_x + 12 + SET_LABEL_W, x1 = pop_x + pop_w - 12;
-        int c[NTHEMES > NWFSPEED ? NTHEMES : NWFSPEED];
+        int c[8];
+        static_assert(NTHEMES <= 8 && NWFSPEED <= 8 && NWFPAL <= 8, "row codes");
         if (p == P_VIEW) {
             static const char *sp[NWFSPEED] = {"FAST", "NORMAL", "SLOW", "V.SLOW"};
             for (int i = 0; i < NWFSPEED; i++) c[i] = V_SPEED + i;
@@ -937,6 +970,11 @@ static void openPopup(Popup p, int btn)
             static const char *sl[NSPLIT] = {"1 : 1", "1 : 2", "1 : 3"};
             for (int i = 0; i < NSPLIT; i++) c[i] = V_SPLIT + i;
             rowFill(x0, x1, viewRow(2), ih, gap, NSPLIT, sl, c);
+            const char *pl[NWFPAL];
+            for (int i = 0; i < NWFPAL; i++) pl[i] = WF_PALS[i].name, c[i] = V_WFPAL + i;
+            int wt[NWFPAL];   // wider buttons for the longer names
+            for (int i = 0; i < NWFPAL; i++) wt[i] = (int)strlen(pl[i]) + 2;
+            rowFill(x0, x1, viewRow(3), ih, gap, NWFPAL, pl, c, wt);
         } else {
             static const char *bl[NBRIGHT] = {"10 %", "25 %", "50 %", "100 %"};
             for (int i = 0; i < NBRIGHT; i++) c[i] = V_BRIGHT + i;
@@ -1412,6 +1450,9 @@ static void popupSelect(int i)
             bright_idx = code - V_BRIGHT;
             setBacklight(BRIGHT_PCT[bright_idx]);
             markDirty();
+        } else if (code >= V_WFPAL && code < V_WFPAL + NWFPAL) {
+            setWfPal(code - V_WFPAL);
+            markDirty();
         } else if (code >= V_THEME && code < V_THEME + NTHEMES) {
             setTheme(code - V_THEME);
             markDirty();
@@ -1759,7 +1800,7 @@ static void drawPopup()
             on = (c >= V_SPEED && c < V_SPEED + NWFSPEED && c - V_SPEED == wf_speed) ||
                  (c >= V_SPLIT && c < V_SPLIT + NSPLIT && c - V_SPLIT == split_idx) ||
                  (c >= V_BRIGHT && c < V_BRIGHT + NBRIGHT && c - V_BRIGHT == bright_idx) ||
-                 (c == V_INFO + show_info) || (c == V_THEME + theme_idx);
+                 (c == V_INFO + show_info) || (c == V_THEME + theme_idx) || (c == V_WFPAL + wfpal_idx);
         }
         if (setupPage(pop)) {
             int c = it.extra;
@@ -1921,6 +1962,7 @@ static void drawPopup()
         text(F_TINY, pop_x + 14, viewRow(1) + 31, "hold panorama", C_FAINT);
         text(F_SMALL, pop_x + 14, viewRow(2) + 17, "SPLIT", C_DIM);
         text(F_TINY, pop_x + 14, viewRow(2) + 31, "spectrum : wf", C_FAINT);
+        text(F_SMALL, pop_x + 14, viewRow(3) + 24, "COLORS", C_DIM);
         char s[80];
         snprintf(s, sizeof(s), "level %+d dB    contrast %d dB", wf_level, wf_range);
         text(F_SMALL, pop_x + 12 + SET_LABEL_W + 16, viewRow(1) + 24, s, C_TEXT);
@@ -3074,6 +3116,7 @@ static void saveIfIdle()
     prefs.putBool("info", show_info);
     prefs.putUChar("bright", bright_idx);
     prefs.putUChar("theme", theme_idx);
+    prefs.putUChar("wfpal", wfpal_idx);
     prefs.putFloat("smcal", smeter_cal);
     prefs.putFloat("ppm", radio::ppm());
 }
@@ -3379,7 +3422,7 @@ static void drawBootStatus(bool final_)
     if (battery::present() && k < (int)sizeof(s))
         snprintf(s + k, sizeof(s) - k, "   battery %.2f V %d%%", battery::volts(), battery::percent());
     text(F_SMALL, LCD_W / 2, y + 16, s, hex(0x8A97A8), CENTER);
-    text(F_TINY, LCD_W / 2, y + 34, "firmware " __DATE__, hex(0x4A5568), CENTER);
+    text(F_TINY, LCD_W / 2, y + 34, "firmware " __DATE__ "   -   enthru (Gleb Sushko)", hex(0x4A5568), CENTER);
     lcd::flush(fb, 0, y, LCD_W, h);
     lcd::waitAll();
 }
@@ -3411,6 +3454,7 @@ bool begin()
         Preferences p;
         p.begin("radio", true);
         theme_idx = std::min<int>(p.getUChar("theme", 0), NTHEMES - 1);
+        wfpal_idx = std::min<int>(p.getUChar("wfpal", 0), NWFPAL - 1);
         p.end();
     }
     setThemeColors(theme_idx);
