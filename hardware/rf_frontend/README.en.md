@@ -76,7 +76,7 @@ EXT_O1…3 are spare driver outputs (open drain, up to 500 mA, clamp diodes to +
 | Pad | Goes to |
 |---|---|
 | +5V, GND | 5 V supply |
-| SDA, SCL | Tang Nano 20K, pins 52 and 53 |
+| SCL, SDA | Tang Nano 20K: SCL to pin 52, SDA to pin 53 |
 | INT1, INT2 | PCA9555 interrupts, optional |
 | SMA ANT | antenna |
 | SMA ADC | AD9226 module input |

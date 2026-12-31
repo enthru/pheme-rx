@@ -4,12 +4,12 @@ Pins from fpga/tangnano20k.cst. Labels are written in Russian; EN maps them to E
 import os
 DOCS = os.path.join(os.path.dirname(__file__), "..")
 # Top header = right header in USB-up view, bottom = left header.
-C={'adc':'#1c7ed6','spi':'#2b8a3e','clk':'#e03131','otr':'#f08c00','drdy':'#ae3ec9','pwr':'#a61e4d','gnd':'#343a40','free':'#868e96'}
+C={'adc':'#1c7ed6','spi':'#2b8a3e','clk':'#e03131','otr':'#f08c00','drdy':'#ae3ec9','pwr':'#a61e4d','gnd':'#343a40','free':'#868e96','i2c':'#0c8599'}
 top=[('5V','5V → ESP 5V','pwr'),('GND','GND → ESP','gnd'),('76','SCK → GPIO9','spi'),('80','OTR (АЦП)','otr'),
  ('42','IO0/MOSI → GPIO6','spi'),('41','IO1/MISO → GPIO7','spi'),('56','CLK 61.44 МГц','clk'),('54','—','free'),
  ('51','PA_EN (внутр., не трогать)','free'),('48','IO2 → GPIO15','spi'),('55','—','free'),('49','— (LCD_BL)','free'),
  ('86','CS → GPIO44','spi'),('79','— (WS2812)','free'),('GND','','free'),('3V3','','free'),
- ('72','DRDY → GPIO14','drdy'),('71','IO3 → GPIO16','spi'),('53','—','free'),('52','—','free')]
+ ('72','DRDY → GPIO14','drdy'),('71','IO3 → GPIO16','spi'),('53','SDA → фронтенд','i2c'),('52','SCL → фронтенд','i2c')]
 bot=[('73','D11 MSB · BIT1','adc'),('74','D10 · BIT2','adc'),('75','D9 · BIT3','adc'),('85','D8 · BIT4','adc'),
  ('77','D7 · BIT5','adc'),('15','— (LED0)','free'),('16','— (LED1)','free'),('27','D6 · BIT6','adc'),
  ('28','D5 · BIT7','adc'),('25','D4 · пад BIT9 (!)','adc'),('26','D3 · пад BIT8 (!)','adc'),('29','D2 · BIT10','adc'),
@@ -46,7 +46,7 @@ o.append(f'<text x="{bx-200}" y="{by-120}" font-size="15" font-weight="bold" fil
 o.append(f'<text x="{bx-200}" y="{by-100}" font-size="13" fill="#495057">(JC4827W543)</text>')
 o.append(f'<text x="{bx-200}" y="{by+bh+140}" font-size="15" font-weight="bold" fill="#1c7ed6">→ к AD9226</text>')
 o.append(f'<text x="{bx-200}" y="{by+bh+160}" font-size="13" fill="#495057">D11…D0, BITn = пад модуля</text>')
-L=[('adc','данные АЦП'),('clk','такт 61.44 МГц (тот же провод на CLK АЦП)'),('otr','OTR АЦП'),('spi','quad SPI'),('drdy','DRDY'),('pwr','питание'),('gnd','земля')]
+L=[('adc','данные АЦП'),('clk','такт 61.44 МГц (тот же провод на CLK АЦП)'),('otr','OTR АЦП'),('spi','quad SPI'),('drdy','DRDY'),('i2c','I2C платы фронтенда'),('pwr','питание'),('gnd','земля')]
 lx=30
 for k,t in L:
   o.append(f'<rect x="{lx}" y="{H-60}" width="26" height="6" fill="{C[k]}"/><text x="{lx+32}" y="{H-52}" font-size="13" fill="#212529">{t}</text>'); lx+=32+len(t)*7.0+28
@@ -60,7 +60,7 @@ EN={
    'Number on a pin = FPGA ball. Labels = what is connected. Grey = unused. All signals 3.3 V.',
  'пусто!':'empty!','→ к ESP32-S3':'→ to ESP32-S3','→ к AD9226':'→ to AD9226','D11…D0, BITn = пад модуля':'D11…D0, BITn = module pad',
  'данные АЦП':'ADC data','такт 61.44 МГц (тот же провод на CLK АЦП)':'61.44 MHz clock (same wire to ADC CLK)','OTR АЦП':'ADC OTR',
- 'питание':'power','земля':'ground',
+ 'питание':'power','SDA → фронтенд':'SDA → front end','SCL → фронтенд':'SCL → front end','I2C платы фронтенда':'front-end board I2C','земля':'ground',
  '(!) У этого модуля AD9226 D4 выведен на пад BIT9, D3 — на BIT8: подключать по сигналу. Пины 80 и 85 — линии слота SD, карту не вставлять.':
    '(!) This AD9226 module puts D4 on pad BIT9 and D3 on BIT8: wire by signal. Pins 80 and 85 are SD slot lines: keep the microSD slot empty.'}
 svg='\n'.join(o)
