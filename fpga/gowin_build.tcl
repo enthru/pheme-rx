@@ -7,6 +7,7 @@ add_file -type verilog src/cic_decim.v
 add_file -type verilog src/sine_rom.v
 add_file -type verilog src/async_fifo.v
 add_file -type verilog src/spi_quad_slave.v
+add_file -type verilog src/i2c_master.v
 add_file -type cst tangnano20k.cst
 add_file -type sdc sdr.sdc
 set_option -top_module sdr_top

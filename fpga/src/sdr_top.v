@@ -34,6 +34,8 @@
 //   0x0A CH_MODE    [0] WFM: channel CIC /256 -> 240 kS/s -> channel FIR (taps for
 //                   +-100 kHz) -> FM demodulator -> 48 kS/s; the channel words carry
 //                   {audio, magnitude, RDS I, RDS Q} instead of I/Q
+//   0x0B I2C      command word for the I2C master (RF front-end board), see i2c_master.v;
+//                 busy / NACK / overflow in the status word
 //   0x7F FLASH      0x464C5348 ("FLSH"): connect the SPI link to the configuration
 //                   flash (the ESP32 rewrites the bitstream); any other value: back to
 //                   normal. While connected only this register is written, the slave
@@ -57,6 +59,10 @@ module sdr_top (
     output wire        flash_cs_n,
     output wire        flash_mosi,
     input  wire        flash_miso,
+
+    // I2C to the RF front-end board (open drain, pull-ups on that board)
+    output wire        i2c_scl,
+    inout  wire        i2c_sda,
 
     output wire [4:0]  led_n        // LED0, LED2..LED5 (active low)
 );
@@ -109,12 +115,15 @@ module sdr_top (
     reg         cap_arm = 1'b0;
     reg         wfm = 1'b0;
     reg         flash_br = 1'b0;          // SPI link connected to the flash
+    reg         i2c_push = 1'b0;
+    reg  [31:0] i2c_word = 0;
 
     always @(posedge clk) begin
         wr_sync     <= {wr_sync[1:0], wr_toggle};
         clear_flags <= 1'b0;
         fir_commit  <= 1'b0;
         cap_arm     <= 1'b0;
+        i2c_push    <= 1'b0;
         if (tap_we) tap_addr <= tap_addr + 1'b1;
         tap_we      <= 1'b0;
         if ((wr_sync[2] ^ wr_sync[1]) && (!flash_br || wr_addr == 7'h7F)) begin
@@ -142,6 +151,10 @@ module sdr_top (
                 end
                 7'h09: cap_arm <= 1'b1;
                 7'h0A: wfm     <= wr_data[0];
+                7'h0B: begin
+                    i2c_word <= wr_data;
+                    i2c_push <= 1'b1;
+                end
                 7'h7F: flash_br <= (wr_data == 32'h464C5348);
                 default: ;
             endcase
@@ -323,6 +336,21 @@ module sdr_top (
 
     always @(posedge clk) drdy <= (chf_wlevel >= DRDY_LEVEL);
 
+    // ---------------- I2C master: RF front-end board ----------------
+    wire i2c_busy, i2c_nack, i2c_ovf, scl_low, sda_low;
+    i2c_master #(.CLK_HZ(61440000), .SCL_HZ(100000)) i2c (
+        .clk(clk), .rst(rst), .push(i2c_push), .word(i2c_word),
+        .busy(i2c_busy), .nack(i2c_nack), .overflow(i2c_ovf),
+        .scl_low(scl_low), .sda_low(sda_low), .sda_in(i2c_sda)
+    );
+    assign i2c_scl = scl_low ? 1'b0 : 1'bz;
+    assign i2c_sda = sda_low ? 1'b0 : 1'bz;
+    reg [2:0] i2c_s1 = 0, i2c_s2 = 0;
+    always @(negedge spi_sck) begin
+        i2c_s1 <= {i2c_busy, i2c_nack, i2c_ovf};
+        i2c_s2 <= i2c_s1;
+    end
+
     // ---------------- sticky status flags ----------------
     reg ovf_sticky = 0, otr_sticky = 0, pan_ovf_sticky = 0;
     always @(posedge clk) begin
@@ -416,7 +444,7 @@ module sdr_top (
         .fifo_ren(fifo_ren), .fifo_data(fifo_rdata), .fifo_level(fifo_rlevel),
         .ch_ren(chf_ren), .ch_data(chf_rdata), .ch_level(chf_rlevel),
         .raw_ren(raw_ren), .raw_data(raw_rdata),
-        .status_flags(flags_s2), .clocks_word(clocks_word), .nb_word(nb_word),
+        .status_flags(flags_s2), .i2c_flags(i2c_s2), .clocks_word(clocks_word), .nb_word(nb_word),
         .wr_addr(wr_addr), .wr_data(wr_data), .wr_toggle(wr_toggle)
     );
     wire drive = io_oe && !flash_br;

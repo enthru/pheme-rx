@@ -18,7 +18,8 @@
 // Quad read data: IO3..IO0 carry one nibble per clock, MSB nibble first, which
 // is how the ESP32 SPI master assembles bytes in SPI_TRANS_MODE_QIO.
 // One panorama word = {I[23:0], Q[23:0]} = 6 bytes, big-endian; a channel word 12.
-// Status word (version 7): A5 07 {4'h0, panorama level[11:0]} flags {channel level, max 255}
+// Status word (version 8): A5 08 {i2c[2:0], 1'b0, panorama level[11:0]} flags {channel level, max 255}
+// i2c: [2] busy [1] NACK [0] command FIFO overflow (I2C master of the RF front-end board)
 //
 // The slave drives IO[3:0] only from the middle of the dummy phase until CS
 // rises, so there is no contention with the master's command phase.
@@ -39,6 +40,7 @@ module spi_quad_slave (
     output wire        raw_ren,
     input  wire [47:0] raw_data,
     input  wire [7:0]  status_flags,
+    input  wire [2:0]  i2c_flags,       // sck domain
     input  wire [47:0] clocks_word,     // sck domain
     input  wire [47:0] nb_word,         // sck domain
 
@@ -53,7 +55,7 @@ module spi_quad_slave (
     localparam CMD_RAW    = 8'h22;
     localparam CMD_CLOCKS = 8'h30;
     localparam CMD_NB     = 8'h31;
-    localparam VERSION    = 8'h07;
+    localparam VERSION    = 8'h08;
     localparam ADDR_BURST = 7'h07;
 
     // ---------------- rising edge: receive ----------------
@@ -110,7 +112,7 @@ module spi_quad_slave (
 
     wire [7:0]  ch_lvl8 = (ch_level > 12'd255) ? 8'd255 : ch_level[7:0];
     wire [11:0] pan_lvl12 = fifo_level[12] ? 12'hFFF : fifo_level[11:0];   // a full 4096 reads as 4095
-    wire [47:0] status_word = {8'hA5, VERSION, 4'h0, pan_lvl12, status_flags, ch_lvl8};
+    wire [47:0] status_word = {8'hA5, VERSION, i2c_flags, 1'b0, pan_lvl12, status_flags, ch_lvl8};
 
     always @(negedge sck) begin
         if (load) tx <= is_chan ? ch_data : {is_stream ? fifo_data : is_raw ? raw_data : cmd == CMD_CLOCKS ? clocks_word : cmd == CMD_NB ? nb_word : status_word, 48'h0};

@@ -1,11 +1,14 @@
 # Runs with a local iverilog, or inside docker:  make DOCKER=1
 SRC = ../src/sdr_top.v ../src/ddc.v ../src/cic_decim.v ../src/cic_decim_var.v ../src/cfir_dec2.v ../src/ch_fir.v ../src/fm_demod.v ../src/nb_wide.v ../src/sine_rom.v \
-      ../src/async_fifo.v ../src/spi_quad_slave.v gowin_stubs.v tb_sdr.v
+      ../src/async_fifo.v ../src/spi_quad_slave.v ../src/i2c_master.v gowin_stubs.v tb_sdr.v
 ifeq ($(DOCKER),1)
 RUN = docker run --rm --network none -u $(shell id -u):$(shell id -g) -v $(abspath ..):/w -w /w/sim pheme-rx-sim
 endif
 
 all:
+	$(RUN) iverilog -g2012 -o tb_i2c.vvp ../src/i2c_master.v tb_i2c.v
+	$(RUN) vvp -n tb_i2c.vvp | tee i2c_out.txt
+	grep -q 'i2c: OK' i2c_out.txt
 	$(RUN) iverilog -g2012 -I../src -o tb_flash.vvp $(filter-out tb_sdr.v,$(SRC)) tb_flash.v
 	$(RUN) vvp -n tb_flash.vvp | tee flash_out.txt
 	grep -q 'flash bridge: OK' flash_out.txt
