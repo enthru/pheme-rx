@@ -99,6 +99,7 @@ def boms():
         run('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '--exclude-dnp', '-o', pos, PCB)
         prow = {p['Ref']: p for p in csv.DictReader(open(pos))}
     fit = [r for r in rows if not r['DNP']]
+    mouser_bom(rows, parts)
     jlc_set('jlcpcb', fit, prow, False, parts)
     jlc_set('jlcpcb_top', fit, prow, True, parts)
 
@@ -135,6 +136,67 @@ def cpl_row(p, part):
         x -= math.cos(a) * part['dx'] - math.sin(a) * part['dy']
         y -= math.sin(a) * part['dx'] + math.cos(a) * part['dy']
     return [p['Ref'], f'{x:.4f}mm', f'{y:.4f}mm', 'Top' if p['Side'] == 'top' else 'Bottom', f'{r:.0f}']
+
+# ---------------- Mouser: the whole board, part numbers Mouser carries ----------------
+MOUSER_BOARDS = 1             # boards to buy for; passives are rounded up to tens
+# parts not picked for JLCPCB (hand-soldered): value -> (manufacturer, part number)
+MOUSER_HAND = {
+    'G6K-2F-Y DC4.5': ('Omron', 'G6K-2F-Y DC4.5'),
+    'SMA ANT': ('Molex', '73251-1153'), 'SMA OUT (ADC)': ('Molex', '73251-1153'),
+    'PWR/I2C': ('Samtec', 'TSW-106-07-G-S'), 'EXT OUT': ('Samtec', 'TSW-105-07-G-S'),
+    'EXT IO': ('Samtec', 'TSW-208-07-G-D'),
+    'TA2675A': ('Tai-Saw', 'TA2675A'),
+}
+# LCSC picks of makers Mouser does not carry -> an equivalent it does
+MOUSER_SWAP = {
+    'GZ2012D601TF': 'BLM21PG601SN1D', 'AO3401A': 'DMG2305UX-7',
+    'CS3216X7R226K160NRI': 'GRM31CR71C226KE15L', 'CQ0402BRNPO9BN3R2': 'GJM1555C1H3R2WB01D',
+    'AHW2012C-16NJTF': 'LQW2BAN16NG00L', 'FHW0805UC051JGT': 'LQW2BAN51NG00L',
+    'LQW2BASR33J00L': 'LQW2BASR33G00L', '0805W8F0000T5E': 'RC0805JR-070RL',
+    'TBD62083AFWG(Z,EHZ': 'TBD62083AFWG,EL', 'PCA9555PW,118': 'PCA9555PW,118',
+}
+MAKERS = [('GJM', 'Murata'), ('GRM', 'Murata'), ('GCM', 'Murata'), ('GRT', 'Murata'), ('LQ', 'Murata'), ('BLM', 'Murata'),
+          ('CC0', 'Yageo'), ('RC0', 'Yageo'), ('C0603C', 'KEMET'), ('CL', 'Samsung'), ('NLV', 'TDK'),
+          ('0805', 'Coilcraft'), ('PE43', 'pSemi'), ('TBD', 'Toshiba'), ('AP2112', 'Diodes Inc.'), ('DMG', 'Diodes Inc.'),
+          ('PCA', 'NXP'), ('PHA', 'Mini-Circuits')]
+
+def mouser_mpn(m):
+    m = MOUSER_SWAP.get(m, m)
+    r = re.match(r'(0402|0603)CG(\d\d\d)([FGJ])500NT$', m)                 # Fenghua C0G -> Yageo
+    if r: m = f'CC{r.group(1)}{r.group(3)}RNPO9BN{r.group(2)}'
+    r = re.match(r'(0603)WAF(\d\d\d)(\d)T5E$', m)                         # UNI-ROYAL 1 % -> Yageo
+    if r:
+        v = int(r.group(2)) * 10 ** int(r.group(3))
+        txt = f'{v // 1000}K{v % 1000 // 100 or ""}' if v >= 1000 else f'{v}R'
+        txt = re.sub(r'K$', 'K', txt)
+        m = f'RC{r.group(1)}FR-07{txt}L'.replace('K0L', 'KL')
+    return m
+
+def maker(m):
+    return next((n for p, n in MAKERS if m.startswith(p)), '')
+
+def mouser_bom(rows, parts):
+    fit = [r for r in rows if not r['DNP'] and not r['Footprint'].startswith('MountingHole')]
+    g = {}
+    for r in fit:
+        lc = lcsc_of(r, parts)['mfr']
+        mk, mpn = MOUSER_HAND.get(r['Value'], (None, None))
+        if not mpn:
+            mpn = mouser_mpn(lc) if lc else (r['MPN'] or r['Value'])
+            mk = maker(mpn)
+        g.setdefault(mpn, {'maker': mk, 'refs': [], 'row': r})['refs'].append(r['Reference'])
+    out = []
+    for mpn, x in g.items():
+        r, n = x['row'], len(x['refs']) * MOUSER_BOARDS
+        passive = r['Reference'].rstrip('0123456789') in ('C', 'R', 'L', 'FB')
+        qty = -(-n // 10) * 10 if passive else n
+        refs = sorted(x['refs'], key=refkey)
+        out.append([mpn, x['maker'], qty, n, r['Value'], pkg(r['Footprint']),
+                    ' '.join(v for v in (r['Dielectric'], re.sub(r'\s*\(e\.g\. [^)]*\)', '', r['Note'])) if v), ' '.join(refs)])
+    out.sort(key=lambda o: ('URLCFKJ'.find(refkey(o[7].split()[0])[0][0]) if refkey(o[7].split()[0])[0][0] in 'URLCFKJ' else 9,
+                            refkey(o[7].split()[0])))
+    write(os.path.join(FAB, 'bom_mouser.csv'),
+          ['Mfr Part Number', 'Manufacturer', 'Quantity', 'Needed', 'Value', 'Package', 'Description', 'Refs'], out)
 
 def lc_hint(r):
     # filter capacitors below 10 pF come in 0.1 pF steps (e.g. Murata GJM15, Johanson 0402): tight tolerance
