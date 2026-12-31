@@ -16,9 +16,9 @@ def run(*a):
     if r.returncode:
         raise SystemExit(r.stdout + r.stderr)
 
-# hand-soldered on a JLCPCB assembled board: relays, the amplifier MMICs, the SAW filter
+# hand-soldered on a JLCPCB assembled board: relays, the SAW filter
 # (bought separately), the edge SMA, through-hole parts
-JLC_SKIP = re.compile(r'G6K-2F|PHA-|TA2675|SMA|PinHeader|MountingHole')
+JLC_SKIP = re.compile(r'G6K-2F|TA2675|SMA|PinHeader|MountingHole')
 
 def refkey(r):
     m = re.match(r'([A-Z]+)(\d+)', r)

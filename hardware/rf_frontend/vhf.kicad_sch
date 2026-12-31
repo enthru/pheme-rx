@@ -4324,7 +4324,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "8.1pF"
+		(property "Value" "8.2pF"
 			(at 68.58 60.96 0)
 			(effects
 				(font
@@ -5569,7 +5569,7 @@
 				)
 			)
 		)
-		(property "Value" "7.4pF"
+		(property "Value" "7.5pF"
 			(at 92.71 96.52 90)
 			(effects
 				(font

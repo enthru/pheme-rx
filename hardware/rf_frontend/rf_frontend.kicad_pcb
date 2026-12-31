@@ -4800,7 +4800,7 @@
 				)
 			)
 		)
-		(property "Value" "7.4pF"
+		(property "Value" "7.5pF"
 			(at 0 1.16 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -19536,7 +19536,7 @@
 				)
 			)
 		)
-		(property "Value" "8.3pF"
+		(property "Value" "8.2pF"
 			(at 0 1.16 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -22536,7 +22536,7 @@
 				)
 			)
 		)
-		(property "Value" "5.3pF"
+		(property "Value" "5.2pF"
 			(at 0 1.16 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -24080,7 +24080,7 @@
 				)
 			)
 		)
-		(property "Value" "7.8pF"
+		(property "Value" "8pF"
 			(at 0 1.16 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -27223,7 +27223,7 @@
 				)
 			)
 		)
-		(property "Value" "8.1pF"
+		(property "Value" "8.2pF"
 			(at 0 1.16 270)
 			(layer "F.Fab")
 			(hide yes)

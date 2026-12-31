@@ -5,8 +5,6 @@ top,J2,1,SMA OUT (ADC),Connector_Coaxial:SMA_Molex_73251-1153_EdgeMount_Horizont
 top,J3,1,PWR/I2C,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical,,,
 top,J4,1,EXT OUT,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,,,
 top,J5,1,EXT IO,Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical,,,
-top,U2 U3,2,PHA-13LN+,Package_TO_SOT_SMD:SOT-89-3,,,
-top,U4,1,PHA-1+,Package_TO_SOT_SMD:SOT-89-3,,,
 bottom,C35 C63 C68,3,10uF,Capacitor_SMD:C_0805_2012Metric,,X7R,
 bottom,C36 C64 C69,3,100nF,Capacitor_SMD:C_0603_1608Metric,,X7R,
 bottom,C37 C65 C70,3,1nF,Capacitor_SMD:C_0603_1608Metric,,"C0G/NP0, 50 V",

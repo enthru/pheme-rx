@@ -313,7 +313,29 @@ def plot(name, curves, spec):
     fig.savefig(os.path.join(HERE, 'plots', name + '.png'), dpi=90, bbox_inches='tight')
     plt.close(fig)
 
+def load(name, subs=()):
+    """element list from values/<name>.json; subs: (old, new) capacitor values swapped"""
+    el = []
+    for d in json.load(open(os.path.join(HERE, 'values', name + '.json'))):
+        cs = [next((n for o, n in subs if abs(c - o) < o * 1e-6), c) for c in d.get('C', [])]
+        C = sum(cs)
+        el.append((d['type'], d['L']) if 'C' not in d else (d['type'], C) if 'L' not in d else (d['type'], d['L'], C))
+    return el
+
+def check(name, subs):
+    """the stored filter against its mask, as built and with capacitors swapped"""
+    spec = FILTERS[name]
+    print(f"== {name}")
+    for title, sb in (('as designed', ()), ('swapped ' + ', '.join(f'{fmt(o, "F")}->{fmt(n, "F")}' for o, n in subs), subs)):
+        print(' ', title)
+        for l in report(name, load(name, sb), None, spec)[0]: print(' ', l)
+
 def main():
+    if sys.argv[1:2] == ['--check']:
+        # filters.py --check name 8.3p=8.2p ...
+        val = lambda t: float(t.rstrip('p')) * 1e-12
+        subs = [tuple(val(x) for x in a.split('=')) for a in sys.argv[3:]]
+        return check(sys.argv[2], subs)
     names = sys.argv[1:] or list(FILTERS)
     os.makedirs(os.path.join(HERE, 'values'), exist_ok=True)
     for name in names:

@@ -1,40 +1,38 @@
 Type,Value,Package,Qty,Dielectric,Note,Part,LCSC,Refs
-capacitor,1.1pF,0402,16,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C18 C22 C42 C74 C89 C96 C105 C107 C111 C113 C119 C122 C128 C131 C143 C155
-capacitor,1.3pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C77 C145
-capacitor,1.5pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C53
-capacitor,1.6pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C51 C149
-capacitor,1.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C91
-capacitor,1.9pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C154
-capacitor,2pF,0402,3,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C85 C163 C170
-capacitor,2.1pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C158
-capacitor,2.2pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C125
-capacitor,2.3pF,0402,4,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C109 C152 C165 C168
-capacitor,2.4pF,0402,4,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C25 C60 C80 C166
-capacitor,2.5pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C151
-capacitor,2.6pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C137 C157
-capacitor,2.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C100
-capacitor,3pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C48
-capacitor,3.2pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C57
-capacitor,3.4pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C38
-capacitor,3.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C82
-capacitor,3.9pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C172
-capacitor,4.3pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C29 C124
-capacitor,4.4pF,0402,3,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C127 C130 C161
-capacitor,4.5pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C94 C121
-capacitor,4.9pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C40 C50
-capacitor,5.3pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C72
-capacitor,5.5pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C98
-capacitor,6.3pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C139
-capacitor,6.4pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C28 C141
-capacitor,7.2pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C103 C115
-capacitor,7.4pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C55
-capacitor,7.8pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C160
-capacitor,8pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C87
-capacitor,8.1pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C46
-capacitor,8.3pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C148
-capacitor,8.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C162
-capacitor,9pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C171
-capacitor,9.6pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",,,C144
+capacitor,1.1pF,0402,16,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H1R1WB01D,C88879,C18 C22 C42 C74 C89 C96 C105 C107 C111 C113 C119 C122 C128 C131 C143 C155
+capacitor,1.3pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H1R3WB01D,C88880,C77 C145
+capacitor,1.5pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H1R5WB01D,C76901,C53
+capacitor,1.6pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H1R6WB01D,C88881,C51 C149
+capacitor,1.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H1R7BB01D,C161313,C91
+capacitor,1.9pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H1R9WB01D,C524559,C154
+capacitor,2pF,0402,3,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R0WB01D,C88885,C85 C163 C170
+capacitor,2.1pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R1WB01D,C2220990,C158
+capacitor,2.2pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R2WB01D,C88887,C125
+capacitor,2.3pF,0402,4,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R3WB01D,C2220993,C109 C152 C165 C168
+capacitor,2.4pF,0402,4,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R4WB01D,C88889,C25 C60 C80 C166
+capacitor,2.5pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R5WB01D,C2169634,C151
+capacitor,2.6pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R6BB01D,C3904484,C137 C157
+capacitor,2.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R7WB01D,C88890,C100
+capacitor,3pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H3R0WB01D,C161318,C48
+capacitor,3.2pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",CQ0402BRNPO9BN3R2,C1855281,C57
+capacitor,3.4pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H3R4WB01D,C2220890,C38
+capacitor,3.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H3R7WB01D,C2220873,C82
+capacitor,3.9pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H3R9WB01D,C88893,C172
+capacitor,4.3pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H4R3WB01D,C161326,C29 C124
+capacitor,4.4pF,0402,3,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H4R4BB01D,C2203151,C127 C130 C161
+capacitor,4.5pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H4R5WB01D,C3868685,C94 C121
+capacitor,4.9pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H4R9BB01D,C2203129,C40 C50
+capacitor,5.2pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H5R2WB01D,C3887381,C72
+capacitor,5.5pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H5R5WB01D,C2220925,C98
+capacitor,6.3pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H6R3BB01D,C2203271,C139
+capacitor,6.4pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H6R4WB01D,C2220910,C28 C141
+capacitor,7.2pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H7R2WB01D,C2220960,C103 C115
+capacitor,7.5pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H7R5WB01D,C161334,C55
+capacitor,8pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H8R0WB01D,C3832800,C87 C160
+capacitor,8.2pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H8R2WB01D,C913605,C46 C148
+capacitor,8.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H8R7WB01D,C2220729,C162
+capacitor,9pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GRM1555C1H9R0WA01D,C5718874,C171
+capacitor,9.6pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H9R6BB01D,C2202329,C144
 capacitor,11pF,0402,3,"C0G/NP0, 50 V",,,,C118 C133 C136
 capacitor,12pF,0402,2,"C0G/NP0, 50 V",,,,C54 C58
 capacitor,13pF,0402,1,"C0G/NP0, 50 V",,,,C110

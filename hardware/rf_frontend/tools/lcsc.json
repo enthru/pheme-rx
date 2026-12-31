@@ -2,6 +2,366 @@
  "date": "2026-12-31",
  "parts": [
   {
+   "value": "PHA-1+",
+   "package": "SOT-89-3",
+   "note": "",
+   "lcsc": "C2833465",
+   "mfr": "PHA-1+",
+   "tolerance": "",
+   "stock": 361,
+   "description": "11.3dB 13.5dB 146mA 17.1dB 2.2dB 22.4dBm 4.8V~5.2V 42dBm 50MHz~6GHz Linearization design SOT-89-3 RF Amplifiers ROHS"
+  },
+  {
+   "value": "PHA-13LN+",
+   "package": "SOT-89-3",
+   "note": "",
+   "lcsc": "C3008204",
+   "mfr": "PHA-13LN+",
+   "tolerance": "",
+   "stock": 551,
+   "description": "-40℃~+105℃ 1.2dB 138.9mA 17.9dB 1MHz~1GHz 20.1dB 23.9dB 24.5dBm 39dBm 3V、5V Linearization design SOT-89-4 RF Amplifiers ROHS"
+  },
+  {
+   "value": "1.1pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C88879",
+   "mfr": "GJM1555C1H1R1WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 37655,
+   "description": "1.1pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "1.3pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C88880",
+   "mfr": "GJM1555C1H1R3WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 17427,
+   "description": "1.3pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "1.5pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C76901",
+   "mfr": "GJM1555C1H1R5WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 37786,
+   "description": "1.5pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "1.6pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C88881",
+   "mfr": "GJM1555C1H1R6WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 4120,
+   "description": "1.6pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "1.7pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C161313",
+   "mfr": "GJM1555C1H1R7BB01D",
+   "tolerance": "±0.1pF",
+   "stock": 6524,
+   "description": "1.7pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "1.9pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C524559",
+   "mfr": "GJM1555C1H1R9WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 5554,
+   "description": "1.9pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "2pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C88885",
+   "mfr": "GJM1555C1H2R0WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 87775,
+   "description": "2pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "2.1pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2220990",
+   "mfr": "GJM1555C1H2R1WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 13996,
+   "description": "2.1pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "2.2pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C88887",
+   "mfr": "GJM1555C1H2R2WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 14107,
+   "description": "2.2pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "2.3pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2220993",
+   "mfr": "GJM1555C1H2R3WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 2271,
+   "description": "2.3pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "2.4pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C88889",
+   "mfr": "GJM1555C1H2R4WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 154,
+   "description": "2.4pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "2.5pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2169634",
+   "mfr": "GJM1555C1H2R5WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 5926,
+   "description": "2.5pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "2.6pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C3904484",
+   "mfr": "GJM1555C1H2R6BB01D",
+   "tolerance": "±0.1pF",
+   "stock": 862,
+   "description": "2.6pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "2.7pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C88890",
+   "mfr": "GJM1555C1H2R7WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 27728,
+   "description": "2.7pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "3pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C161318",
+   "mfr": "GJM1555C1H3R0WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 608,
+   "description": "3pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "3.2pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C1855281",
+   "mfr": "CQ0402BRNPO9BN3R2",
+   "tolerance": "±0.1pF",
+   "stock": 1106,
+   "description": "3.2pF 50V NP0 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "3.4pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2220890",
+   "mfr": "GJM1555C1H3R4WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 3694,
+   "description": "3.4pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "3.7pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2220873",
+   "mfr": "GJM1555C1H3R7WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 5462,
+   "description": "3.7pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "3.9pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C88893",
+   "mfr": "GJM1555C1H3R9WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 4449,
+   "description": "3.9pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "4.3pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C161326",
+   "mfr": "GJM1555C1H4R3WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 1667,
+   "description": "4.3pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "4.4pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2203151",
+   "mfr": "GJM1555C1H4R4BB01D",
+   "tolerance": "±0.1pF",
+   "stock": 5998,
+   "description": "4.4pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "4.5pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C3868685",
+   "mfr": "GJM1555C1H4R5WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 4027,
+   "description": "4.5pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "4.9pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2203129",
+   "mfr": "GJM1555C1H4R9BB01D",
+   "tolerance": "±0.1pF",
+   "stock": 511,
+   "description": "4.9pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "5.2pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C3887381",
+   "mfr": "GJM1555C1H5R2WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 9900,
+   "description": "5.2pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "5.5pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2220925",
+   "mfr": "GJM1555C1H5R5WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 17810,
+   "description": "5.5pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "6.3pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2203271",
+   "mfr": "GJM1555C1H6R3BB01D",
+   "tolerance": "±0.1pF",
+   "stock": 3499,
+   "description": "50V 6.3pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "6.4pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2220910",
+   "mfr": "GJM1555C1H6R4WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 378,
+   "description": "50V 6.4pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "7.2pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2220960",
+   "mfr": "GJM1555C1H7R2WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 10714,
+   "description": "50V 7.2pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "7.5pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C161334",
+   "mfr": "GJM1555C1H7R5WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 66,
+   "description": "50V 7.5pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "8pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C3832800",
+   "mfr": "GJM1555C1H8R0WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 11887,
+   "description": "50V 8pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "8.2pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C913605",
+   "mfr": "GJM1555C1H8R2WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 5357,
+   "description": "50V 8.2pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "8.7pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2220729",
+   "mfr": "GJM1555C1H8R7WB01D",
+   "tolerance": "±0.05pF",
+   "stock": 414,
+   "description": "50V 8.7pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "9pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C5718874",
+   "mfr": "GRM1555C1H9R0WA01D",
+   "tolerance": "±0.05pF",
+   "stock": 9109,
+   "description": "50V 9pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
+   "value": "9.6pF",
+   "package": "0402",
+   "note": "",
+   "lcsc": "C2202329",
+   "mfr": "GJM1555C1H9R6BB01D",
+   "tolerance": "±0.1pF",
+   "stock": 7963,
+   "description": "50V 9.6pF C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
+  },
+  {
    "value": "13nH",
    "package": "0805",
    "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
