@@ -29,7 +29,7 @@ LQW2BAN47NG00L,Murata,10,2,47nH,0805,"wire-wound, high Q",L29 L30
 LQW2BAN43NG00L,Murata,10,2,43nH,0805,"wire-wound, high Q",L33 L34
 LQW2BAN33NG00L,Murata,10,1,33nH,0805,"wire-wound, high Q",L38
 LQW2BAN27NG00L,Murata,10,5,27nH,0805,"wire-wound, high Q",L42 L43 L44 L50 L54
-0805CS-240XGRC,Coilcraft,10,2,24nH,0805,"wire-wound, high Q",L46 L49
+LQW2BAN24NG00L,Murata,10,2,24nH,0805,"wire-wound, high Q",L46 L49
 LQW2BAS22NG00L,Murata,10,2,22nH,0805,"wire-wound, high Q",L47 L48
 LQW2BAN15NG00L,Murata,10,3,15nH,0805,"wire-wound, high Q",L51 L52 L53
 GCM21BR71C475KA73L,Murata,10,2,4.7uF,0805,X7R,C1 C5
