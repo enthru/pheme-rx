@@ -144,7 +144,7 @@ EXT_O1…3 — свободные выходы драйвера (открыты�
 | `fab/rf_frontend_gerber.zip` | Gerber и сверловка для производства |
 | `fab/bom_full.csv` | полный перечень элементов, вместе с DNP |
 | `fab/bom_lc.csv` | только конденсаторы и катушки, которые ставятся: по номиналам и корпусам, для заказа |
-| `fab/bom_mouser.csv` | вся плата для заказа на Mouser (загружается в их BOM Tool по колонкам Mfr. Part Number и Quantity): номера, которые есть у Mouser, пассив с запасом — до десятков вверх; количество на одну плату (`MOUSER_BOARDS` в `tools/outputs.py`) |
+| `fab/bom_mouser.csv` | заказ на Mouser (загружается в их BOM Tool по колонкам Mfr. Part Number и Quantity): номера, которые есть у Mouser, пассив с запасом — до десятков вверх; количество на одну плату (`MOUSER_BOARDS` в `tools/outputs.py`). Без реле, разъёмов, SAW-фильтра, PHA-1+ и PCA9555 — они покупаются отдельно (`MOUSER_SKIP`) |
 | `fab/jlcpcb/bom_jlcpcb.csv`, `fab/jlcpcb/cpl_jlcpcb.csv` | перечень и координаты для монтажа на JLCPCB |
 | `fab/jlcpcb/hand_solder.csv` | что JLCPCB не ставит и что паяется руками |
 | `fab/jlcpcb_top/` | то же для монтажа только верхней стороны |

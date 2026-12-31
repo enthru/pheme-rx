@@ -139,6 +139,10 @@ def cpl_row(p, part):
 
 # ---------------- Mouser: the whole board, part numbers Mouser carries ----------------
 MOUSER_BOARDS = 1             # boards to buy for; passives are rounded up to tens
+# bought elsewhere (or with the JLCPCB order): relays, connectors, the SAW (Mouser has none),
+# PHA-1+ and the expanders
+MOUSER_SKIP = re.compile(r'G6K-2F|SMA|PinHeader|TA2675|PHA-1\+|PCA9555')
+MOUSER_QTY = {'PE4312C-Z': 5}  # at least this many
 # parts not picked for JLCPCB (hand-soldered): value -> (manufacturer, part number)
 MOUSER_HAND = {
     'G6K-2F-Y DC4.5': ('Omron', 'G6K-2F-Y DC4.5'),
@@ -148,16 +152,26 @@ MOUSER_HAND = {
     'TA2675A': ('Tai-Saw', 'TA2675A'),
 }
 # LCSC picks of makers Mouser does not carry -> an equivalent it does
+# (and the ones Mouser has no stock of, as its BOM Tool reported)
 MOUSER_SWAP = {
-    'GZ2012D601TF': 'BLM21PG601SN1D', 'AO3401A': 'DMG2305UX-7',
+    'GZ2012D601TF': 'BLM21PG601SN1D', 'AO3401A': 'SI2301CDS-T1-GE3',
     'CS3216X7R226K160NRI': 'GRM31CR71C226KE15L', 'CQ0402BRNPO9BN3R2': 'GJM1555C1H3R2WB01D',
-    'AHW2012C-16NJTF': 'LQW2BAN16NG00L', 'FHW0805UC051JGT': 'LQW2BAN51NG00L',
+    'AHW2012C-16NJTF': '0805HQ-16NXGLB', 'FHW0805UC051JGT': 'LQW2BAN51NG00L',
+    'CL10B105KA8NNNC': 'GRM188R71E105KA12D', 'GJM1555C1H2R2WB01D': 'GJM1555C1H2R2BB01D',
+    'LQW2BAN18NG00L': '0805CS-180XGLC', 'NLV32T-4R7J-PF': 'NLV32T-4R7J-EF',
+    'GCM1885C2A751FA16J': 'GRM1885C1H751GA01D', 'GRM1885C1H272FA01D': 'GRM1885C1H272GA01D',
+    'CC0402FRNPO9BN130': 'GRM1555C1H130GA01D', 'CC0402FRNPO9BN330': 'GRM1555C1H330GA01D',
+    'CC0402FRNPO9BN101': 'GRM1555C1H101GA01D', 'CC0402FRNPO9BN120': 'GRM1555C1H120GA01D',
+    'CC0402GRNPO9BN620': 'GRM1555C1H620GA01D', 'CC0402FRNPO9BN470': 'GRM1555C1H470GA01D',
+    'CC0402JRNPO9BN131': 'GRM1555C1H131GA01D', 'CC0603FRNPO9BN680': 'GRM1885C1H680GA01D',
+    'CC0603FRNPO9BN182': 'GRM1885C1H182GA01D', 'CC0603GRNPO9BN910': 'GRM1885C1H910GA01D',
+    'CC0603GRNPO9BN161': 'GRM1885C1H161GA01D', '0402CG120F500NT': 'GRM1555C1H120GA01D',
     'LQW2BASR33J00L': 'LQW2BASR33G00L', '0805W8F0000T5E': 'RC0805JR-070RL',
     'TBD62083AFWG(Z,EHZ': 'TBD62083AFWG,EL', 'PCA9555PW,118': 'PCA9555PW,118',
 }
 MAKERS = [('GJM', 'Murata'), ('GRM', 'Murata'), ('GCM', 'Murata'), ('GRT', 'Murata'), ('LQ', 'Murata'), ('BLM', 'Murata'),
           ('CC0', 'Yageo'), ('RC0', 'Yageo'), ('C0603C', 'KEMET'), ('CL', 'Samsung'), ('NLV', 'TDK'),
-          ('0805', 'Coilcraft'), ('PE43', 'pSemi'), ('TBD', 'Toshiba'), ('AP2112', 'Diodes Inc.'), ('DMG', 'Diodes Inc.'),
+          ('0805', 'Coilcraft'), ('PE43', 'pSemi'), ('TBD', 'Toshiba'), ('AP2112', 'Diodes Inc.'), ('DMG', 'Diodes Inc.'), ('SI2301', 'Vishay'),
           ('PCA', 'NXP'), ('PHA', 'Mini-Circuits')]
 
 def mouser_mpn(m):
@@ -176,7 +190,8 @@ def maker(m):
     return next((n for p, n in MAKERS if m.startswith(p)), '')
 
 def mouser_bom(rows, parts):
-    fit = [r for r in rows if not r['DNP'] and not r['Footprint'].startswith('MountingHole')]
+    fit = [r for r in rows if not r['DNP'] and not r['Footprint'].startswith('MountingHole')
+           and not MOUSER_SKIP.search(r['Value'] + ' ' + r['Footprint'])]
     g = {}
     for r in fit:
         lc = lcsc_of(r, parts)['mfr']
@@ -189,7 +204,7 @@ def mouser_bom(rows, parts):
     for mpn, x in g.items():
         r, n = x['row'], len(x['refs']) * MOUSER_BOARDS
         passive = r['Reference'].rstrip('0123456789') in ('C', 'R', 'L', 'FB')
-        qty = -(-n // 10) * 10 if passive else n
+        qty = max(-(-n // 10) * 10 if passive else n, MOUSER_QTY.get(mpn, 0))
         refs = sorted(x['refs'], key=refkey)
         out.append([mpn, x['maker'], qty, n, r['Value'], pkg(r['Footprint']),
                     ' '.join(v for v in (r['Dielectric'], re.sub(r'\s*\(e\.g\. [^)]*\)', '', r['Note'])) if v), ' '.join(refs)])
