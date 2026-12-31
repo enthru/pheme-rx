@@ -120,9 +120,9 @@ def jlc_set(name, fit, prow, top_only, parts):
     write(os.path.join(jd, 'hand_solder.csv'), ['Side', 'Refs', 'Qty', 'Value', 'Footprint', 'MPN', 'Dielectric', 'Note'],
           [[side(g[0]) or 'through-hole', refs(g), len(g), g[0]['Value'], g[0]['Footprint'], g[0]['MPN'],
             g[0]['Dielectric'], g[0]['Note']] for g in hg])
-    # board coordinates: origin at the bottom-left corner (page 100, 115 mm), Y up
+    # the Gerbers' coordinates (KiCad's, Y up), so JLCPCB lays the parts over the copper as is
     write(os.path.join(jd, 'cpl_jlcpcb.csv'), ['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'],
-          [[p['Ref'], f"{float(p['PosX']) - 100:.4f}mm", f"{float(p['PosY']) + 115:.4f}mm",
+          [[p['Ref'], f"{float(p['PosX']):.4f}mm", f"{float(p['PosY']):.4f}mm",
             'Top' if p['Side'] == 'top' else 'Bottom', f"{float(p['Rot']):.0f}"]
            for p in (prow[r['Reference']] for r in sorted(jlc, key=lambda r: refkey(r['Reference'])))])
 
