@@ -10,7 +10,11 @@
    "tolerance": "",
    "stock": 2093,
    "jlc_stock": 1846,
-   "description": "-55℃~+105℃ 1MHz~4GHz 31.5dB 50Ω Digitally programmable attenuation、Multi-step attenuation、Digital control interface、Parallel control interface QFN-20-EP(4x4) RF Attenuators ROHS"
+   "description": "-55℃~+105℃ 1MHz~4GHz 31.5dB 50Ω Digitally programmable attenuation、Multi-step attenuation、Digital control interface、Parallel control interface QFN-20-EP(4x4) RF Attenuators ROHS",
+   "rot": 90,
+   "dx": 0.0,
+   "dy": 0.0,
+   "fit": 0.088
   },
   {
    "value": "TBD62083AFWG",
@@ -21,7 +25,11 @@
    "tolerance": "",
    "stock": 19475,
    "jlc_stock": 18991,
-   "description": "-40℃~+85℃ 0.1mA 1uA 1uA 2V 30V 500mA 50V 8 SOP-18-300mil Darlington Transistor Arrays ROHS"
+   "description": "-40℃~+85℃ 0.1mA 1uA 1uA 2V 30V 500mA 50V 8 SOP-18-300mil Darlington Transistor Arrays ROHS",
+   "rot": 90,
+   "dx": 0.0,
+   "dy": 0.0,
+   "fit": 0.308
   },
   {
    "value": "AP2112K-3.3",
@@ -32,7 +40,11 @@
    "tolerance": "",
    "stock": 69542,
    "jlc_stock": 68608,
-   "description": "-40℃~+85℃@(Ta) 1 10uA 3.3V 320mV@(600mA) 5.5V 600mA 75dB@(1kHz) Fixed Over Temperature Protection Positive SOT-23-5 Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS"
+   "description": "-40℃~+85℃@(Ta) 1 10uA 3.3V 320mV@(600mA) 5.5V 600mA 75dB@(1kHz) Fixed Over Temperature Protection Positive SOT-23-5 Voltage Regulators - Linear, Low Drop Out (LDO) Regulators ROHS",
+   "rot": 180,
+   "dx": -0.008,
+   "dy": -0.0,
+   "fit": 0.045
   },
   {
    "value": "PHA-1+",
@@ -43,7 +55,11 @@
    "tolerance": "",
    "stock": 361,
    "jlc_stock": 354,
-   "description": "11.3dB 13.5dB 146mA 17.1dB 2.2dB 22.4dBm 4.8V~5.2V 42dBm 50MHz~6GHz Linearization design SOT-89-3 RF Amplifiers ROHS"
+   "description": "11.3dB 13.5dB 146mA 17.1dB 2.2dB 22.4dBm 4.8V~5.2V 42dBm 50MHz~6GHz Linearization design SOT-89-3 RF Amplifiers ROHS",
+   "rot": 270,
+   "dx": 0.0,
+   "dy": -1.13,
+   "fit": 0.001
   },
   {
    "value": "PHA-13LN+",
@@ -53,8 +69,12 @@
    "mfr": "PHA-13LN+",
    "tolerance": "",
    "stock": 551,
-   "jlc_stock": 520,
-   "description": "-40℃~+105℃ 1.2dB 138.9mA 17.9dB 1MHz~1GHz 20.1dB 23.9dB 24.5dBm 39dBm 3V、5V Linearization design SOT-89-4 RF Amplifiers ROHS"
+   "jlc_stock": 510,
+   "description": "-40℃~+105℃ 1.2dB 138.9mA 17.9dB 1MHz~1GHz 20.1dB 23.9dB 24.5dBm 39dBm 3V、5V Linearization design SOT-89-4 RF Amplifiers ROHS",
+   "rot": 180,
+   "dx": -0.594,
+   "dy": 0.0,
+   "fit": 0.0
   },
   {
    "value": "PCA9555PW",
@@ -64,8 +84,12 @@
    "mfr": "PCA9555PW,118",
    "tolerance": "",
    "stock": 60514,
-   "jlc_stock": 59370,
-   "description": "-40℃~+85℃ 1.1uA 16 2.3V~5.5V 3mA 400kHz 8 I2C、SMBus Interrupt Output Reset function、Cascading and address extension TSSOP-24 I/O Expanders ROHS"
+   "jlc_stock": 59365,
+   "description": "-40℃~+85℃ 1.1uA 16 2.3V~5.5V 3mA 400kHz 8 I2C、SMBus Interrupt Output Reset function、Cascading and address extension TSSOP-24 I/O Expanders ROHS",
+   "rot": 90,
+   "dx": 0.0,
+   "dy": 0.0,
+   "fit": 0.16
   },
   {
    "value": "AO3401A",
@@ -75,8 +99,12 @@
    "mfr": "AO3401A",
    "tolerance": "",
    "stock": 1449015,
-   "jlc_stock": 1378608,
-   "description": "1 P-Channel 14nC@10V 30V 47mΩ@10V、60mΩ@4.5V、85mΩ@2.5V 4A 55pF 645pF 80pF 900mV SOT-23 MOSFETs ROHS"
+   "jlc_stock": 1377904,
+   "description": "1 P-Channel 14nC@10V 30V 47mΩ@10V、60mΩ@4.5V、85mΩ@2.5V 4A 55pF 645pF 80pF 900mV SOT-23 MOSFETs ROHS",
+   "rot": 180,
+   "dx": 0.071,
+   "dy": 0.0,
+   "fit": 0.283
   },
   {
    "value": "1.1pF",
@@ -206,7 +234,7 @@
    "lcsc": "C2169634",
    "mfr": "GJM1555C1H2R5WB01D",
    "tolerance": "±0.05pF",
-   "stock": 5926,
+   "stock": 5920,
    "jlc_stock": 5920,
    "description": "2.5pF 50V C0G 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
@@ -471,7 +499,7 @@
    "mfr": "0402CG120F500NT",
    "tolerance": "1%",
    "stock": 366544,
-   "jlc_stock": 365544,
+   "jlc_stock": 368062,
    "description": "12pF 50V C0G ±1% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -493,7 +521,7 @@
    "mfr": "CC0402FRNPO9BN150",
    "tolerance": "1%",
    "stock": 543585,
-   "jlc_stock": 543485,
+   "jlc_stock": 539263,
    "description": "15pF 50V NP0 ±1% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -526,7 +554,7 @@
    "mfr": "CC0402FRNPO9BN220",
    "tolerance": "1%",
    "stock": 213229,
-   "jlc_stock": 213059,
+   "jlc_stock": 213029,
    "description": "22pF 50V NP0 ±1% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -580,7 +608,7 @@
    "lcsc": "C1864367",
    "mfr": "GCM1555C1H430FA16D",
    "tolerance": "1%",
-   "stock": 18493,
+   "stock": 18473,
    "jlc_stock": 18473,
    "description": "43pF 50V C0G ±1% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
@@ -592,7 +620,7 @@
    "mfr": "CC0402FRNPO9BN470",
    "tolerance": "1%",
    "stock": 223826,
-   "jlc_stock": 223796,
+   "jlc_stock": 223696,
    "description": "47pF 50V NP0 ±1% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -636,7 +664,7 @@
    "mfr": "CC0402GRNPO9BN750",
    "tolerance": "2%",
    "stock": 18397,
-   "jlc_stock": 18397,
+   "jlc_stock": 18377,
    "description": "50V 75pF NP0 ±2% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -658,7 +686,7 @@
    "mfr": "CC0402FRNPO9BN101",
    "tolerance": "1%",
    "stock": 476271,
-   "jlc_stock": 476221,
+   "jlc_stock": 475979,
    "description": "100pF 50V NP0 ±1% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -701,7 +729,7 @@
    "lcsc": "C3878107",
    "mfr": "GRT1555C1H161FA02D",
    "tolerance": "1%",
-   "stock": 1168,
+   "stock": 1068,
    "jlc_stock": 1068,
    "description": "160pF 50V C0G ±1% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
@@ -724,7 +752,7 @@
    "mfr": "GCM1555C1H102FA16D",
    "tolerance": "1%",
    "stock": 76602,
-   "jlc_stock": 76602,
+   "jlc_stock": 76582,
    "description": "1nF 50V C0G ±1% 0402 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -746,7 +774,7 @@
    "mfr": "CC0603GRNPO9BN910",
    "tolerance": "2%",
    "stock": 12623,
-   "jlc_stock": 12603,
+   "jlc_stock": 12583,
    "description": "50V 91pF NP0 ±2% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -757,7 +785,7 @@
    "mfr": "CC0603FRNPO9BN101",
    "tolerance": "1%",
    "stock": 108848,
-   "jlc_stock": 108723,
+   "jlc_stock": 108173,
    "description": "100pF 50V NP0 ±1% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -789,8 +817,8 @@
    "lcsc": "C17578242",
    "mfr": "GCM1885C2A751FA16J",
    "tolerance": "1%",
-   "stock": 3921,
-   "jlc_stock": 3877,
+   "stock": 3877,
+   "jlc_stock": 3865,
    "description": "100V 750pF C0G ±1% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -801,7 +829,7 @@
    "mfr": "CC0603FRNPO9BN102",
    "tolerance": "1%",
    "stock": 201779,
-   "jlc_stock": 201317,
+   "jlc_stock": 201297,
    "description": "1nF 50V NP0 ±1% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -822,7 +850,7 @@
    "lcsc": "C5182459",
    "mfr": "CC0603FRNPO9BN182",
    "tolerance": "1%",
-   "stock": 7036,
+   "stock": 6916,
    "jlc_stock": 6916,
    "description": "1.8nF 50V NP0 ±1% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
@@ -844,7 +872,7 @@
    "lcsc": "C1625600",
    "mfr": "GRM1885C1H272FA01D",
    "tolerance": "1%",
-   "stock": 266,
+   "stock": 282,
    "jlc_stock": 282,
    "description": "2.7nF 50V C0G ±1% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
@@ -856,7 +884,7 @@
    "mfr": "GRM1885C1H562JA01D",
    "tolerance": "5%",
    "stock": 34291,
-   "jlc_stock": 34291,
+   "jlc_stock": 34261,
    "description": "5.6nF 50V C0G ±5% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -866,7 +894,7 @@
    "lcsc": "C907758",
    "mfr": "GRM1885C1H752JA01D",
    "tolerance": "5%",
-   "stock": 8950,
+   "stock": 8890,
    "jlc_stock": 8890,
    "description": "50V 7.5nF C0G ±5% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
@@ -878,7 +906,7 @@
    "mfr": "CC0603KRX7R9BB104",
    "tolerance": "10%",
    "stock": 49004620,
-   "jlc_stock": 48995743,
+   "jlc_stock": 49852933,
    "description": "100nF 50V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -889,7 +917,7 @@
    "mfr": "CL10B105KA8NNNC",
    "tolerance": "10%",
    "stock": 3239556,
-   "jlc_stock": 3235474,
+   "jlc_stock": 3225204,
    "description": "1uF 25V X7R ±10% 0603 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -911,7 +939,7 @@
    "mfr": "CL21B106KOQNNNE",
    "tolerance": "10%",
    "stock": 471591,
-   "jlc_stock": 471624,
+   "jlc_stock": 471564,
    "description": "10uF 16V X7R ±10% 0805 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
   {
@@ -921,7 +949,7 @@
    "lcsc": "C5252682",
    "mfr": "CS3216X7R226K160NRI",
    "tolerance": "10%",
-   "stock": 26369,
+   "stock": 26305,
    "jlc_stock": 26305,
    "description": "16V 22uF X7R ±10% 1206 Multilayer Ceramic Capacitors MLCC - SMD/SMT ROHS"
   },
@@ -1054,7 +1082,7 @@
    "mfr": "LQW2BAN47NG00L",
    "tolerance": "2%",
    "stock": 4961,
-   "jlc_stock": 2976,
+   "jlc_stock": 4976,
    "description": "1.25A 200mΩ 47nH Unshielded Inductor ±2% 0805 Power Inductors ROHS"
   },
   {
@@ -1230,7 +1258,7 @@
    "mfr": "0603WAF1003T5E",
    "tolerance": "1%",
    "stock": 13914805,
-   "jlc_stock": 13847915,
+   "jlc_stock": 13849238,
    "description": "-55℃~+155℃ 100kΩ 100mW 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS"
   },
   {
@@ -1241,7 +1269,7 @@
    "mfr": "0603WAF1002T5E",
    "tolerance": "1%",
    "stock": 46970842,
-   "jlc_stock": 46872139,
+   "jlc_stock": 46885786,
    "description": "-55℃~+155℃ 100mW 10kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS"
   },
   {
@@ -1252,7 +1280,7 @@
    "mfr": "0603WAF4701T5E",
    "tolerance": "1%",
    "stock": 19267704,
-   "jlc_stock": 19316071,
+   "jlc_stock": 19336537,
    "description": "-55℃~+155℃ 100mW 4.7kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603 Chip Resistor - Surface Mount ROHS"
   },
   {
@@ -1263,7 +1291,7 @@
    "mfr": "0805W8F0000T5E",
    "tolerance": "1%",
    "stock": 3788779,
-   "jlc_stock": 3715642,
+   "jlc_stock": 3720523,
    "description": "-55℃~+155℃ 0Ω 125mW 150V Thick Film Resistor ±1% ±800ppm/℃ 0805 Chip Resistor - Surface Mount ROHS"
   },
   {
@@ -1274,7 +1302,7 @@
    "mfr": "GZ2012D601TF",
    "tolerance": "25%",
    "stock": 316513,
-   "jlc_stock": 373157,
+   "jlc_stock": 373982,
    "description": "-55℃~+125℃ 1 300mΩ 500mA 600Ω@100MHz ±25% 0805 Ferrite Beads ROHS"
   }
  ]

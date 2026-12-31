@@ -130,7 +130,7 @@ Reference designators of passives are on the fab layer; the silkscreen carries t
 
   `tools/lcsc.py` picks them; run it again before an order, stock changes. `bom_lc.csv` lists the same inductors and capacitors in its Part and LCSC columns.
 * There are parts on both sides: the bottom carries the drivers, the amplifier supply parts and whatever sits near the relays. Double-sided assembly costs more. `fab/jlcpcb_top/` is the same set of files for the top side only: the factory fits the whole RF path (all 0402 parts and filter inductors, the amplifiers, the attenuator, the expanders), and the bottom is soldered by hand. That is 55 parts, 16 of them relays; 0603 the smallest: relays, drivers, transistors, chokes and the amplifier supply parts. `hand_solder.csv` there lists them by side.
-* Rotations in `cpl_jlcpcb.csv` are KiCad's. For some packages (QFN, TSSOP, SOIC) JLCPCB's zero rotation differs: check pin 1 orientation in their preview before ordering.
+* JLCPCB places a part by its own footprint (from EasyEDA), whose zero rotation and origin may differ from KiCad's. `tools/lcsc.py` matches the pads of both by number and records the rotation and offset, `outputs.py` recomputes `cpl_jlcpcb.csv` from them, so JLCPCB's pads land on ours (SOT-89, QFN, TSSOP, SOT-23). This is done for the top side; parts on the bottom (in `fab/jlcpcb/`) keep KiCad's angles: check their orientation in JLCPCB's preview.
 
 
 ## Files

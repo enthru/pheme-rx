@@ -8,7 +8,7 @@ python3 lcsc.py      (needs the network: jlcsearch.tscircuit.com, a mirror of th
 outputs.py puts the picked parts into the JLCPCB BOMs and bom_lc.csv. Run again before an
 order: stock changes. A part that is not found stays empty and is picked by hand.
 """
-import json, os, re, sys, time, urllib.parse, urllib.request
+import json, math, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from collections import Counter
 import outputs
 
@@ -130,6 +130,60 @@ def pick_cap(value, qty):
     cand.sort(key=lambda x: x[0])
     return choose([c for _, c in cand], need, lambda c: c['_tol'])
 
+# ---------------- orientation: JLCPCB places its own (EasyEDA) footprint of the part ----------------
+EDA_API = 'https://easyeda.com/api/products/{}/components?version=6.4.19.5'
+KICAD_FP = '/usr/share/kicad/footprints'
+EDA_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '.eda_cache')
+
+def eda_pads(code, cache={}):
+    """pads of the footprint JLCPCB uses for an LCSC part: (number, x, y) mm, Y up, from its origin"""
+    if code in cache: return cache[code]
+    # kept on disk: EasyEDA refuses (403) after a burst of requests
+    path = os.path.join(EDA_CACHE, code + '.json')
+    if not os.path.exists(path):
+        os.makedirs(EDA_CACHE, exist_ok=True)
+        req = urllib.request.Request(EDA_API.format(code), headers={'User-Agent': 'Mozilla/5.0'})
+        open(path, 'wb').write(urllib.request.urlopen(req, timeout=60).read())
+    d = json.load(open(path))['result']['packageDetail']['dataStr']
+    hx, hy = float(d['head']['x']), float(d['head']['y'])
+    out = []
+    for sh in d['shape']:
+        if sh.startswith('PAD~'):
+            f = sh.split('~')
+            out.append((f[8], (float(f[2]) - hx) * 0.254, -(float(f[3]) - hy) * 0.254))
+    cache[code] = out
+    return out
+
+def kicad_pads(fp, custom=False):
+    lib, name = fp.split(':')
+    path = os.path.join(KICAD_FP, lib + '.pretty', name + '.kicad_mod')
+    if not os.path.exists(path):
+        path = os.path.join(outputs.PRJ, lib + '.pretty', name + '.kicad_mod')
+    txt = open(path).read()
+    # custom pads (the SOT-89 tab) have their anchor away from the copper's centre: left out
+    return [(m.group(1), float(m.group(3)), -float(m.group(4)))
+            for m in re.finditer(r'\(pad "([^"]*)" (?:smd|thru_hole) (\w+)\s*\(at ([-\d.]+) ([-\d.]+)', txt)
+            if custom or m.group(2) != 'custom']
+
+def orient(code, fp):
+    """(theta, tx, ty, err): the JLCPCB footprint = the KiCad one turned by theta (CCW) and moved by t.
+    Only pad numbers that occur once in both are compared."""
+    E, K = eda_pads(code), kicad_pads(fp)
+    ce, ck = Counter(n for n, _, _ in E), Counter(n for n, _, _ in K)
+    nums = [n for n in ce if n and ce[n] == 1 and ck.get(n) == 1]
+    if len(nums) < 2: return None
+    e = {n: (x, y) for n, x, y in E if n in nums}
+    k = {n: (x, y) for n, x, y in K if n in nums}
+    best = None
+    for th in (0, 90, 180, 270):
+        c, s_ = round(math.cos(math.radians(th))), round(math.sin(math.radians(th)))
+        kr = {n: (c * x - s_ * y, s_ * x + c * y) for n, (x, y) in k.items()}
+        tx = sum(e[n][0] - kr[n][0] for n in nums) / len(nums)
+        ty = sum(e[n][1] - kr[n][1] for n in nums) / len(nums)
+        err = max(math.hypot(e[n][0] - kr[n][0] - tx, e[n][1] - kr[n][1] - ty) for n in nums)
+        if best is None or err < best[3] - 1e-6: best = (th, tx, ty, err)
+    return best
+
 def ecode(v, digits):
     """EIA value code: 39 -> '390', 130 -> '131', 1800 -> '182' (digits=2); 4700 -> '4701' (digits=3)"""
     e = 0
@@ -206,8 +260,14 @@ BY_MPN = ('PHA-', 'PE43', 'AP2112', 'PCA9555', 'TBD62083', 'AO3401')
 def main():
     rows = [r for r in outputs.sch_rows() if not r['DNP'] and not outputs.JLC_SKIP.search(r['Value'] + ' ' + r['Footprint'])]
     res = []
+    fps = {}
+    for r in rows: fps.setdefault((r['Value'], outputs.pkg(r['Footprint']), r['Note']), r['Footprint'])
     def put(value, pkg, note, p, what, qty):
-        print(f'{value:>12} {pkg:<8} {what:<11} x{qty:<2} ->', f"{p['lcsc']} {p['mfr']} {p['tolerance']} LCSC {p['stock']} JLC {p['jlc_stock']}" if p else 'NOT FOUND', flush=True)
+        # two-pad parts are the same turned by 180 degrees: only the others are checked
+        if p and p.get('lcsc') and len(kicad_pads(fps[(value, pkg, note)], custom=True)) > 2:
+            o = orient(p['lcsc'], fps[(value, pkg, note)])
+            if o: p.update(rot=o[0], dx=round(o[1], 3), dy=round(o[2], 3), fit=round(o[3], 3))
+        print(f'{value:>12} {pkg:<8} {what:<11} x{qty:<2} ->', f"{p['lcsc']} {p['mfr']} {p['tolerance']} LCSC {p['stock']} JLC {p['jlc_stock']} rot {p.get('rot')} d {p.get('dx')},{p.get('dy')} fit {p.get('fit')}" if p else 'NOT FOUND', flush=True)
         res.append({'value': value, 'package': pkg, 'note': note, **(p or {'lcsc': '', 'mfr': ''})})
     groups = Counter((r['Reference'].rstrip('0123456789'), r['Value'], outputs.pkg(r['Footprint']), r['Note'],
                       r['Dielectric'], r['MPN']) for r in rows)

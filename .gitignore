@@ -14,3 +14,4 @@ firmware/test/fs_image_host/out/
 firmware/test/rds_host/out/
 fpga/sim/flash_out.txt
 fpga/sim/i2c_out.txt
+hardware/rf_frontend/tools/.eda_cache/

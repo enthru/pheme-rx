@@ -3,7 +3,7 @@
 
 python3 outputs.py  ->  ../fab/ (gerbers zip, drill, BOM, positions, assembly PDF), ../img/ (renders)
 """
-import csv, json, os, re, shutil, subprocess, tempfile, zipfile
+import csv, json, math, os, re, shutil, subprocess, tempfile, zipfile
 from pcblib import PRJ
 
 PCB = os.path.join(PRJ, 'rf_frontend.kicad_pcb')
@@ -122,9 +122,19 @@ def jlc_set(name, fit, prow, top_only, parts):
             g[0]['Dielectric'], g[0]['Note']] for g in hg])
     # the Gerbers' coordinates (KiCad's, Y up), so JLCPCB lays the parts over the copper as is
     write(os.path.join(jd, 'cpl_jlcpcb.csv'), ['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'],
-          [[p['Ref'], f"{float(p['PosX']):.4f}mm", f"{float(p['PosY']):.4f}mm",
-            'Top' if p['Side'] == 'top' else 'Bottom', f"{float(p['Rot']):.0f}"]
-           for p in (prow[r['Reference']] for r in sorted(jlc, key=lambda r: refkey(r['Reference'])))])
+          [cpl_row(prow[r['Reference']], lcsc_of(r, parts)) for r in sorted(jlc, key=lambda r: refkey(r['Reference']))])
+
+def cpl_row(p, part):
+    """JLCPCB places its own footprint of the part (lcsc.py: turned by rot against KiCad's, origin
+    moved by dx, dy): the rotation and the centre such that its pads land on ours. Top side only;
+    bottom parts keep KiCad's numbers (check them in JLCPCB's preview)."""
+    x, y, r = float(p['PosX']), float(p['PosY']), float(p['Rot'])
+    if p['Side'] == 'top' and 'rot' in part:
+        r = (r - part['rot']) % 360
+        a = math.radians(r)
+        x -= math.cos(a) * part['dx'] - math.sin(a) * part['dy']
+        y -= math.sin(a) * part['dx'] + math.cos(a) * part['dy']
+    return [p['Ref'], f'{x:.4f}mm', f'{y:.4f}mm', 'Top' if p['Side'] == 'top' else 'Bottom', f'{r:.0f}']
 
 def lc_hint(r):
     # filter capacitors below 10 pF come in 0.1 pF steps (e.g. Murata GJM15, Johanson 0402): tight tolerance
