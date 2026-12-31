@@ -1,0 +1,275 @@
+{
+ "date": "2026-12-31",
+ "parts": [
+  {
+   "value": "13nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C2042186",
+   "mfr": "LQW2BAN13NG00L",
+   "tolerance": "2%",
+   "stock": 480,
+   "description": "13nH 2.4A 40mΩ ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "15nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C3222503",
+   "mfr": "LQW2BAN15NG00L",
+   "tolerance": "2%",
+   "stock": 74,
+   "description": "1.5A 120mΩ 15nH Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "16nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C19633907",
+   "mfr": "AHW2012C-16NJTF",
+   "tolerance": "5%",
+   "stock": 321,
+   "description": "16nH 170mΩ 3.2GHz 50@500MHz 600mA Wire-wound chip inductor ±5% 0805 Inductors (SMD) ROHS"
+  },
+  {
+   "value": "18nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C2042168",
+   "mfr": "LQW2BAN18NG00L",
+   "tolerance": "2%",
+   "stock": 4295,
+   "description": "18nH 2.2A 50mΩ ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "22nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C2042201",
+   "mfr": "LQW2BAS22NG00L",
+   "tolerance": "2%",
+   "stock": 352,
+   "description": "220mΩ 22nH 500mA Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "24nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C42576146",
+   "mfr": "0805CS-240XGRC",
+   "tolerance": "2%",
+   "stock": 198,
+   "description": "2.4GHz 220mΩ 24nH 500mA 50@500MHz Wire-wound chip inductor ±2% 0805 Inductors (SMD) ROHS"
+  },
+  {
+   "value": "27nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C1329793",
+   "mfr": "LQW2BAN27NG00L",
+   "tolerance": "2%",
+   "stock": 8176,
+   "description": "27nH 2A 70mΩ Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "30nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C3221803",
+   "mfr": "LQW2BAN30NG00L",
+   "tolerance": "2%",
+   "stock": 1801,
+   "description": "2A 30nH 80mΩ Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "33nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C1330869",
+   "mfr": "LQW2BAN33NG00L",
+   "tolerance": "2%",
+   "stock": 1709,
+   "description": "1.5A 120mΩ 33nH Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "36nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C6652925",
+   "mfr": "LQW2BAN36NG00L",
+   "tolerance": "2%",
+   "stock": 1640,
+   "description": "1.9A 36nH 80mΩ Wire-wound inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "43nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C1330253",
+   "mfr": "LQW2BAN43NG00L",
+   "tolerance": "2%",
+   "stock": 920,
+   "description": "1.55A 120mΩ 43nH Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "47nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C2047552",
+   "mfr": "LQW2BAN47NG00L",
+   "tolerance": "2%",
+   "stock": 4961,
+   "description": "1.25A 200mΩ 47nH Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "51nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C5137214",
+   "mfr": "FHW0805UC051JGT",
+   "tolerance": "5%",
+   "stock": 2894,
+   "description": "340mΩ 500mA 51nH Wire-wound inductor ±5% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "62nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C1330835",
+   "mfr": "LQW2BAN62NG00L",
+   "tolerance": "2%",
+   "stock": 1965,
+   "description": "1.65A 120mΩ 62nH Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "120nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C1329827",
+   "mfr": "LQW2BASR12G00L",
+   "tolerance": "2%",
+   "stock": 89,
+   "description": "120nH 400mA 510mΩ Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "150nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C38190612",
+   "mfr": "0805CS-151XGLC",
+   "tolerance": "2%",
+   "stock": 66,
+   "description": "150nH 400mA 50@250MHz 560mΩ 920MHz Wire-wound chip inductor ±2% 0805 Inductors (SMD) ROHS"
+  },
+  {
+   "value": "220nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C527968",
+   "mfr": "LQW2BASR22G00L",
+   "tolerance": "2%",
+   "stock": 7988,
+   "description": "220nH 400mA 700mΩ Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "330nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C703717",
+   "mfr": "LQW2BASR33G00L",
+   "tolerance": "2%",
+   "stock": 1140,
+   "description": "1.4Ω 310mA 330nH Unshielded Inductor ±2% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "470nH",
+   "package": "0805",
+   "note": "bias choke, SRF above band",
+   "lcsc": "C337959",
+   "mfr": "LQW2BASR47J00L",
+   "tolerance": "5%",
+   "stock": 4845,
+   "description": "1.76Ω 250mA 470nH ±5% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "680nH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C701173",
+   "mfr": "LQW2BASR68J00L",
+   "tolerance": "5%",
+   "stock": 4066,
+   "description": "190mA 2.2Ω 680nH Unshielded Inductor ±5% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "1uH",
+   "package": "0805",
+   "note": "bias choke, SRF above band",
+   "lcsc": "C333860",
+   "mfr": "LQW2BAS1R0J00L",
+   "tolerance": "5%",
+   "stock": 1477,
+   "description": "170mA 1uH 2.4Ω Unshielded Inductor ±5% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "1uH",
+   "package": "0805",
+   "note": "wire-wound, high Q (e.g. Coilcraft 0805HP)",
+   "lcsc": "C333860",
+   "mfr": "LQW2BAS1R0J00L",
+   "tolerance": "5%",
+   "stock": 1477,
+   "description": "170mA 1uH 2.4Ω Unshielded Inductor ±5% 0805 Power Inductors ROHS"
+  },
+  {
+   "value": "2.2uH",
+   "package": "1210",
+   "note": "bias choke, >=60 mA",
+   "lcsc": "C80783",
+   "mfr": "LQH32CN2R2M23L",
+   "tolerance": "20%",
+   "stock": 1781,
+   "description": "169mΩ 2.2uH 600mA ±20% 1210 Power Inductors ROHS"
+  },
+  {
+   "value": "4.7uH",
+   "package": "1210",
+   "note": "wire-wound, Q>=30 @ 2 MHz (e.g. Coilcraft 1210-series)",
+   "lcsc": "C76842",
+   "mfr": "NLV32T-4R7J-PF",
+   "tolerance": "5%",
+   "stock": 28249,
+   "description": "1.5Ω 220mA 4.7uH ±5% 1210 Power Inductors ROHS"
+  },
+  {
+   "value": "6.8uH",
+   "package": "1210",
+   "note": "wire-wound, Q>=30 @ 2 MHz (e.g. Coilcraft 1210-series)",
+   "lcsc": "C89023",
+   "mfr": "NLV32T-6R8J-PF",
+   "tolerance": "5%",
+   "stock": 1898,
+   "description": "1.8Ω 180mA 6.8uH ±5% 1210 Power Inductors ROHS"
+  },
+  {
+   "value": "15uH",
+   "package": "1210",
+   "note": "wire-wound, Q>=30 @ 2 MHz (e.g. Coilcraft 1210-series)",
+   "lcsc": "C295141",
+   "mfr": "NLV32T-150J-EF",
+   "tolerance": "5%",
+   "stock": 3060,
+   "description": "130mA 15uH 2.8Ω Magnetic Shielded Inductor ±5% 1210 Power Inductors ROHS"
+  },
+  {
+   "value": "100uH",
+   "package": "1210",
+   "note": "bias choke, >=60 mA",
+   "lcsc": "C113065",
+   "mfr": "LQH32CN101K23L",
+   "tolerance": "10%",
+   "stock": 4961,
+   "description": "100mA 100uH 4.55Ω ±10% 1210 Power Inductors ROHS"
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 
 python3 outputs.py  ->  ../fab/ (gerbers zip, drill, BOM, positions, assembly PDF), ../img/ (renders)
 """
-import csv, os, re, shutil, subprocess, tempfile, zipfile
+import csv, json, os, re, shutil, subprocess, tempfile, zipfile
 from pcblib import PRJ
 
 PCB = os.path.join(PRJ, 'rf_frontend.kicad_pcb')
@@ -41,9 +41,8 @@ def write(path, head, rows):
         w.writerow(head)
         w.writerows(rows)
 
-def boms():
-    """bom_full.csv: everything; bom_lc.csv: capacitors and inductors to buy;
-    jlcpcb/: BOM + CPL for JLCPCB assembly without the hand-soldered parts, and their list"""
+def sch_rows():
+    """one row per part from the schematic, DNP as a column"""
     with tempfile.TemporaryDirectory() as td:
         raw = os.path.join(td, 'raw.csv')
         run('sch', 'export', 'bom', '-o', raw, '--fields', 'Reference,Value,Footprint,${DNP},MPN,Dielectric,Note,Alt',
@@ -52,6 +51,28 @@ def boms():
     for r in rows:
         r['DNP'] = 'DNP' if r.get('DNP') or '(DNP)' in r['Value'] else ''
         r['Value'] = r['Value'].replace(' (DNP)', '')
+    return rows
+
+# LCSC parts picked by lcsc.py: (value, package, note) -> part
+def lcsc_parts():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lcsc.json')
+    if not os.path.exists(p): return {}
+    return {(x['value'], x['package'], x['note']): x for x in json.load(open(p))['parts'] if x['lcsc']}
+
+def lcsc_of(r, parts):
+    return parts.get((r['Value'], pkg(r['Footprint']), r['Note']), {'lcsc': '', 'mfr': ''})
+
+def desc(r, parts):
+    # with a picked part the note's "e.g. ..." example is dropped
+    mfr = lcsc_of(r, parts)['mfr']
+    note = re.sub(r'\s*\(e\.g\. [^)]*\)', '', r['Note']) if mfr else r['Note']
+    return ' '.join(x for x in (r['MPN'] or mfr, r['Dielectric'], note) if x)
+
+def boms():
+    """bom_full.csv: everything; bom_lc.csv: capacitors and inductors to buy;
+    jlcpcb/: BOM + CPL for JLCPCB assembly without the hand-soldered parts, and their list"""
+    rows = sch_rows()
+    parts = lcsc_parts()
     old = os.path.join(FAB, 'bom.csv')
     if os.path.exists(old): os.remove(old)
     refs = lambda g: ' '.join(r['Reference'] for r in g)
@@ -63,19 +84,20 @@ def boms():
     lc = [r for r in rows if r['Reference'][0] in 'CL' and not r['DNP']]
     lcg = group(lc, lambda r: (r['Reference'][0], pkg(r['Footprint']), r['Dielectric'], r['Note'], r['Value']))
     lcg.sort(key=lambda g: (g[0]['Reference'][0], pkg(g[0]['Footprint']), g[0]['Dielectric'], g[0]['Note'], unit(g[0]['Value'])))
-    write(os.path.join(FAB, 'bom_lc.csv'), ['Type', 'Value', 'Package', 'Qty', 'Dielectric', 'Note', 'Refs'],
+    write(os.path.join(FAB, 'bom_lc.csv'), ['Type', 'Value', 'Package', 'Qty', 'Dielectric', 'Note', 'Part', 'LCSC', 'Refs'],
           [['capacitor' if g[0]['Reference'][0] == 'C' else 'inductor', g[0]['Value'], pkg(g[0]['Footprint']), len(g),
-            g[0]['Dielectric'], g[0]['Note'] or lc_hint(g[0]), refs(g)] for g in lcg])
+            g[0]['Dielectric'], g[0]['Note'] or lc_hint(g[0]), lcsc_of(g[0], parts)['mfr'], lcsc_of(g[0], parts)['lcsc'],
+            refs(g)] for g in lcg])
     # JLCPCB: both sides; top side only (one-sided assembly, the bottom by hand)
     with tempfile.TemporaryDirectory() as td:
         pos = os.path.join(td, 'pos.csv')
         run('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '--exclude-dnp', '-o', pos, PCB)
         prow = {p['Ref']: p for p in csv.DictReader(open(pos))}
     fit = [r for r in rows if not r['DNP']]
-    jlc_set('jlcpcb', fit, prow, False)
-    jlc_set('jlcpcb_top', fit, prow, True)
+    jlc_set('jlcpcb', fit, prow, False, parts)
+    jlc_set('jlcpcb_top', fit, prow, True, parts)
 
-def jlc_set(name, fit, prow, top_only):
+def jlc_set(name, fit, prow, top_only, parts):
     jd = os.path.join(FAB, name)
     os.makedirs(jd, exist_ok=True)
     side = lambda r: prow[r['Reference']]['Side'] if r['Reference'] in prow else ''
@@ -84,10 +106,10 @@ def jlc_set(name, fit, prow, top_only):
     jlc = [r for r in fit if ok(r)]
     hand = [r for r in fit if not ok(r)]
     refs = lambda g: ' '.join(r['Reference'] for r in g)
-    jg = group(jlc, lambda r: (r['Value'], r['Footprint'], r['Dielectric']))
+    jg = group(jlc, lambda r: (r['Value'], r['Footprint'], r['Dielectric'], r['Note']))
     write(os.path.join(jd, 'bom_jlcpcb.csv'), ['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'Description'],
-          [[g[0]['Value'], ','.join(r['Reference'] for r in g), pkg(g[0]['Footprint']), '',
-            ' '.join(x for x in (g[0]['MPN'], g[0]['Dielectric'], g[0]['Note']) if x)] for g in jg])
+          [[g[0]['Value'], ','.join(r['Reference'] for r in g), pkg(g[0]['Footprint']), lcsc_of(g[0], parts)['lcsc'],
+            desc(g[0], parts)] for g in jg])
     hg = group(hand, lambda r: (side(r), r['Value'], r['Footprint'], r['Dielectric']))
     hg.sort(key=lambda g: ({'top': 0, 'bottom': 1}.get(side(g[0]), 2), refkey(g[0]['Reference'])))
     write(os.path.join(jd, 'hand_solder.csv'), ['Side', 'Refs', 'Qty', 'Value', 'Footprint', 'MPN', 'Dielectric', 'Note'],
