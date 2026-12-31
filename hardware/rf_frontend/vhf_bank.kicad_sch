@@ -19260,7 +19260,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "16nH"
+		(property "Value" "15nH"
 			(at 119.38 383.54 0)
 			(effects
 				(font
@@ -19379,7 +19379,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2.4pF"
+		(property "Value" "3.9pF"
 			(at 129.54 383.54 0)
 			(effects
 				(font

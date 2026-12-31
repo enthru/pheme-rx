@@ -1650,7 +1650,7 @@
 				)
 			)
 		)
-		(property "Value" "16nH"
+		(property "Value" "15nH"
 			(at 0 1.55 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -5808,7 +5808,7 @@
 				)
 			)
 		)
-		(property "Value" "2.4pF"
+		(property "Value" "3.9pF"
 			(at 0 1.16 90)
 			(layer "F.Fab")
 			(hide yes)

@@ -150,7 +150,7 @@ Reference designators of passives are on the fab layer; the silkscreen carries t
 | `fab/jlcpcb_top/` | the same for assembly of the top side only |
 | `fab/positions.csv`, `fab/assembly.pdf` | coordinates of all parts, assembly drawing |
 | `rf_frontend.kicad_sym`, `rf_frontend.pretty/` | symbols for PE4312, TA2675A, MMIC and the TA2675A footprint |
-| `tools/filters.py` | LC filter synthesis against a mask, snapping to standard values, simulation with inductor Q; values in `tools/values/`, plots in `tools/plots/`; `--check name 7.4p=7.5p`: a filter against its mask with a capacitor swapped |
+| `tools/filters.py` | LC filter synthesis against a mask, snapping to standard values, simulation with inductor Q; values in `tools/values/`, plots in `tools/plots/`; `--check name 7.4p=7.5p 16n=15n`: a filter against its mask with capacitors (p) and inductors (n) swapped |
 | `tools/gen_sch.py` | schematic generator from the description and the filter values |
 | `tools/gen_pcb.py` | placement: filter chains, blocks, relays under their filters; tracks inside the filters and ground vias |
 | `tools/route.py` | net classes, ground pours, routing of the rest with freerouting (needs Java 25) |

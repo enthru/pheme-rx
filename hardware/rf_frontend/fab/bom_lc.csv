@@ -9,7 +9,7 @@ capacitor,2pF,0402,3,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e
 capacitor,2.1pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R1WB01D,C2220990,C158
 capacitor,2.2pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R2WB01D,C88887,C125
 capacitor,2.3pF,0402,4,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R3WB01D,C2220993,C109 C152 C165 C168
-capacitor,2.4pF,0402,4,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R4WB01D,C88889,C25 C60 C80 C166
+capacitor,2.4pF,0402,3,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R4WB01D,C88889,C25 C60 C80
 capacitor,2.5pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R5WB01D,C2169634,C151
 capacitor,2.6pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R6BB01D,C3904484,C137 C157
 capacitor,2.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H2R7WB01D,C88890,C100
@@ -17,7 +17,7 @@ capacitor,3pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e
 capacitor,3.2pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",CQ0402BRNPO9BN3R2,C1855281,C57
 capacitor,3.4pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H3R4WB01D,C2220890,C38
 capacitor,3.7pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H3R7WB01D,C2220873,C82
-capacitor,3.9pF,0402,1,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H3R9WB01D,C88893,C172
+capacitor,3.9pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H3R9WB01D,C88893,C166 C172
 capacitor,4.3pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H4R3WB01D,C161326,C29 C124
 capacitor,4.4pF,0402,3,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H4R4BB01D,C2203151,C127 C130 C161
 capacitor,4.5pF,0402,2,"C0G/NP0, 50 V","0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)",GJM1555C1H4R5WB01D,C3868685,C94 C121
@@ -79,8 +79,7 @@ capacitor,22uF,1206,2,X7R,,CS3216X7R226K160NRI,C5252682,C173 C180
 inductor,470nH,0805,2,,"bias choke, SRF above band",LQW2BASR47J00L,C337959,L20 L22
 inductor,1uH,0805,1,,"bias choke, SRF above band",LQW2BAS1R0J00L,C333860,L8
 inductor,13nH,0805,1,,"wire-wound, high Q (e.g. Coilcraft 0805HP)",LQW2BAN13NG00L,C2042186,L16
-inductor,15nH,0805,2,,"wire-wound, high Q (e.g. Coilcraft 0805HP)",LQW2BAN15NG00L,C3222503,L51 L53
-inductor,16nH,0805,1,,"wire-wound, high Q (e.g. Coilcraft 0805HP)",AHW2012C-16NJTF,C19633907,L52
+inductor,15nH,0805,3,,"wire-wound, high Q (e.g. Coilcraft 0805HP)",LQW2BAN15NG00L,C3222503,L51 L52 L53
 inductor,18nH,0805,5,,"wire-wound, high Q (e.g. Coilcraft 0805HP)",LQW2BAN18NG00L,C2042168,L18 L32 L35 L41 L45
 inductor,22nH,0805,2,,"wire-wound, high Q (e.g. Coilcraft 0805HP)",LQW2BAS22NG00L,C2042201,L47 L48
 inductor,24nH,0805,2,,"wire-wound, high Q (e.g. Coilcraft 0805HP)",0805CS-240XGRC,C42576146,L46 L49
