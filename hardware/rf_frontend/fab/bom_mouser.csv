@@ -19,7 +19,7 @@ LQH32CN101K23L,Murata,10,1,100uH,1210,"bias choke, >=60 mA",L9
 LQW2BASR68J00L,Murata,10,2,680nH,0805,"wire-wound, high Q",L13 L17
 LQW2BAN36NG00L,Murata,10,3,36nH,0805,"wire-wound, high Q",L14 L37 L39
 LQW2BAN13NG00L,Murata,10,1,13nH,0805,"wire-wound, high Q",L16
-0805CS-180XGRC,Coilcraft,10,5,18nH,0805,"wire-wound, high Q",L18 L32 L35 L41 L45
+0805HP-18NXGRC,Coilcraft,10,5,18nH,0805,"wire-wound, high Q",L18 L32 L35 L41 L45
 LQW2BASR47J00L,Murata,10,2,470nH,0805,"bias choke, SRF above band",L20 L22
 LQH32CN2R2M23L,Murata,10,2,2.2uH,1210,"bias choke, >=60 mA",L21 L23
 LQW2BAN62NG00L,Murata,10,4,62nH,0805,"wire-wound, high Q",L24 L27 L36 L40
