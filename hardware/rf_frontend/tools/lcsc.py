@@ -143,7 +143,14 @@ def eda_pads(code, cache={}):
     if not os.path.exists(path):
         os.makedirs(EDA_CACHE, exist_ok=True)
         req = urllib.request.Request(EDA_API.format(code), headers={'User-Agent': 'Mozilla/5.0'})
-        open(path, 'wb').write(urllib.request.urlopen(req, timeout=60).read())
+        try:
+            body = urllib.request.urlopen(req, timeout=60).read()
+            json.loads(body)['result']['packageDetail']
+        except (urllib.error.URLError, ValueError, KeyError, TypeError) as e:
+            print(f'  EasyEDA has no footprint for {code} now ({e}): rotation left as in KiCad', flush=True)
+            cache[code] = None
+            return None
+        open(path, 'wb').write(body)
     d = json.load(open(path))['result']['packageDetail']['dataStr']
     hx, hy = float(d['head']['x']), float(d['head']['y'])
     out = []
@@ -169,6 +176,7 @@ def orient(code, fp):
     """(theta, tx, ty, err): the JLCPCB footprint = the KiCad one turned by theta (CCW) and moved by t.
     Only pad numbers that occur once in both are compared."""
     E, K = eda_pads(code), kicad_pads(fp)
+    if E is None: return None
     ce, ck = Counter(n for n, _, _ in E), Counter(n for n, _, _ in K)
     nums = [n for n in ce if n and ce[n] == 1 and ck.get(n) == 1]
     if len(nums) < 2: return None
@@ -255,9 +263,11 @@ def pick_mpn(mpn, pkg, qty):
     return best([base, f'{base} {pkg}'], lambda c: c['mfr'].startswith(base), lambda c: (-c['stock'],), qty, spare=2)
 
 # parts looked for by their MPN (or value, when it is the MPN)
-BY_MPN = ('PHA-', 'PE43', 'AP2112', 'PCA9555', 'TBD62083', 'AO3401')
+BY_MPN = ('PHA-', 'PGA-', 'PE43', 'AP2112', 'PCA9555', 'TBD62083', 'AO3401')
 
 def main():
+    # lcsc.py VALUE ...: pick only these values, keep the rest of lcsc.json as it is
+    only = set(sys.argv[1:])
     rows = [r for r in outputs.sch_rows() if not r['DNP'] and not outputs.JLC_SKIP.search(r['Value'] + ' ' + r['Footprint'])]
     res = []
     fps = {}
@@ -273,6 +283,7 @@ def main():
                       r['Dielectric'], r['MPN']) for r in rows)
     order = lambda kv: ('UQCLRF'.find(kv[0][0][0]), kv[0][2], outputs.unit(kv[0][1]) if kv[0][0][0] in 'CL' else 0, kv[0][1])
     for (pre, value, pkg, note, diel, mpn), qty in sorted(groups.items(), key=order):
+        if only and value not in only: continue
         if any(value.startswith(b) for b in BY_MPN):
             p, what = pick_mpn(mpn or value, pkg, qty), 'by MPN'
         elif pre == 'C' and 'C0G' in diel and outputs.unit(value) < 10e-12:
@@ -291,6 +302,9 @@ def main():
         else:
             p, what = None, pre
         put(value, pkg, note, p, what, qty)
+    if only:
+        new = {(p['value'], p['package'], p['note']) for p in res}
+        res = [p for p in json.load(open(OUT))['parts'] if (p['value'], p['package'], p['note']) not in new] + res
     json.dump({'date': time.strftime('%Y-%m-%d'), 'parts': res}, open(OUT, 'w'), indent=1, ensure_ascii=False)
     print('->', OUT)
 

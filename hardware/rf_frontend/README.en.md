@@ -11,7 +11,7 @@ SMA ANT ─► DC block ─► PE4312 0…31.5 dB ─► HF/VHF relay
                                              │
   HF:  ─► [HPF 1.8 MHz, bypass] ─► LPF 30 MHz (elliptic, 9th order) ─► [PHA-13LN+ ~20 dB, bypass] ─┐
                                                                                                   │
-  VHF: ─► HPF 46 MHz ─► [notch 87.5–108, bypass] ─► [LNA1 PHA-13LN+ ~20 dB, bypass]                │
+  VHF: ─► HPF 46 MHz ─► [notch 87.5–108, bypass] ─► [LNA1 PGA-103+ ~22–26 dB, bypass]              │
           ─► bank F1…F8: 6 m | 4 m | FM | VOR | air | marine | 2 m SAW | SATCOM | no filter       │
           ─► LNA2 PHA-1+ ~20 dB ─────────────────────────────────────────────────────────────────┤
                                                                                      HF/VHF relay ┘
@@ -81,7 +81,7 @@ EXT_O1…3 are spare driver outputs (open drain, up to 500 mA, clamp diodes to +
 | SMA ANT | antenna |
 | SMA ADC | AD9226 module input |
 
-Current: logic about 5 mA, relays 23 mA each, PHA-13LN+ about 140 mA, PHA-1+ about 145 mA. An amplifier is powered together with its path. Worst case is VHF with both LNAs and the notch: about 0.43 A. The 4.5 V relay coils pull in from 3.6 V and the TBD62083 drivers drop almost nothing, so the board works with the supply sagging down to ~3.9 V.
+Current: logic about 5 mA, relays 23 mA each, PHA-13LN+ about 140 mA, PGA-103+ about 100 mA, PHA-1+ about 145 mA. An amplifier is powered together with its path. Worst case is VHF with both LNAs and the notch: about 0.39 A. The 4.5 V relay coils pull in from 3.6 V and the TBD62083 drivers drop almost nothing, so the board works with the supply sagging down to ~3.9 V.
 
 ## Main parts
 
@@ -91,7 +91,8 @@ Current: logic about 5 mA, relays 23 mA each, PHA-13LN+ about 140 mA, PHA-1+ abo
 | PCA9555PW | 2 | TSSOP-24 |
 | TBD62083AFWG,EL | 2 | SOIC-18W; ULN2803ADWR with the same pinout also fits |
 | Omron G6K-2F-Y DC4.5 | 16 | 15 without the MW broadcast HPF |
-| Mini-Circuits PHA-13LN+ | 2 | HF amplifier and LNA1 |
+| Mini-Circuits PHA-13LN+ | 1 | HF amplifier |
+| Mini-Circuits PGA-103+ | 1 | LNA1 |
 | Mini-Circuits PHA-1+ | 1 | LNA2 |
 | Tai-Saw TA2675A | 1 | SAW 144–148 MHz |
 | AO3401A | 3 | amplifier supply switches |
@@ -144,7 +145,7 @@ Reference designators of passives are on the fab layer; the silkscreen carries t
 | `fab/rf_frontend_gerber.zip` | Gerbers and drill files for the factory |
 | `fab/bom_full.csv` | full bill of materials, DNP included |
 | `fab/bom_lc.csv` | only the fitted capacitors and inductors, by value and package, for ordering |
-| `fab/bom_mouser.csv` | a Mouser order (upload to their BOM Tool, columns Mfr. Part Number and Quantity): part numbers Mouser carries, passives rounded up to tens; quantities for one board (`MOUSER_BOARDS` in `tools/outputs.py`). Without the relays, connectors, SAW filter, PHA-1+ and PCA9555: those are bought elsewhere (`MOUSER_SKIP`) |
+| `fab/bom_mouser.csv` | a Mouser order (upload to their BOM Tool, columns Mfr. Part Number and Quantity): part numbers Mouser carries, passives rounded up to tens; quantities for one board (`MOUSER_BOARDS` in `tools/outputs.py`). Without the relays, connectors, SAW filter, PHA-1+, PGA-103+ and PCA9555: those are bought elsewhere (`MOUSER_SKIP`) |
 | `fab/jlcpcb/bom_jlcpcb.csv`, `fab/jlcpcb/cpl_jlcpcb.csv` | BOM and placement for JLCPCB assembly |
 | `fab/jlcpcb/hand_solder.csv` | what JLCPCB does not fit and is soldered by hand |
 | `fab/jlcpcb_top/` | the same for assembly of the top side only |

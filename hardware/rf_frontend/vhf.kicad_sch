@@ -3387,7 +3387,7 @@
 		)
 		(uuid "39a59426-27c4-55e7-9ed1-6f2320404be2")
 	)
-	(text "LNA1 PHA-13LN+ (~20 dB) WITH BYPASS"
+	(text "LNA1 PGA-103+ (~22-26 dB) WITH BYPASS"
 		(exclude_from_sim no)
 		(at 20 150 0)
 		(effects
@@ -6458,7 +6458,7 @@
 				)
 			)
 		)
-		(property "Value" "PHA-13LN+"
+		(property "Value" "PGA-103+"
 			(at 88.9 201.93 0)
 			(effects
 				(font

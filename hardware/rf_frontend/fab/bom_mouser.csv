@@ -1,6 +1,6 @@
 Mfr. Part Number,Manufacturer,Quantity,Needed,Value,Package,Description,Refs
 PE4312C-Z,pSemi,5,1,PE4312,QFN-20-1EP_4x4mm_P0.5mm_EP2.5x2.5mm,,U1
-PHA-13LN+,Mini-Circuits,2,2,PHA-13LN+,SOT-89-3,,U2 U3
+PHA-13LN+,Mini-Circuits,1,1,PHA-13LN+,SOT-89-3,,U2
 AP2112K-3.3TRG1,Diodes Inc.,1,1,AP2112K-3.3,SOT-23-5,,U5
 "TBD62083AFWG,EL",Toshiba,2,2,TBD62083AFWG,SOIC-18W_7.5x11.6mm_P1.27mm,,U8 U9
 RC0603FR-07100KL,Yageo,10,1,100k,0603,,R1

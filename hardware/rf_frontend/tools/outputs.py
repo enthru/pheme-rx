@@ -140,8 +140,8 @@ def cpl_row(p, part):
 # ---------------- Mouser: the whole board, part numbers Mouser carries ----------------
 MOUSER_BOARDS = 1             # boards to buy for; passives are rounded up to tens
 # bought elsewhere (or with the JLCPCB order): relays, connectors, the SAW (Mouser has none),
-# PHA-1+ and the expanders
-MOUSER_SKIP = re.compile(r'G6K-2F|SMA|PinHeader|TA2675|PHA-1\+|PCA9555')
+# PHA-1+, PGA-103+ (on hand) and the expanders
+MOUSER_SKIP = re.compile(r'G6K-2F|SMA|PinHeader|TA2675|PHA-1\+|PGA-103|PCA9555')
 MOUSER_QTY = {'PE4312C-Z': 5}  # at least this many
 # parts not picked for JLCPCB (hand-soldered): value -> (manufacturer, part number)
 MOUSER_HAND = {

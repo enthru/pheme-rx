@@ -604,11 +604,11 @@ def sheet_vhf():
     relay(sh, 33.02, 101.6, {'11': 'HPFV_OUT', '12': 'NOTCH_BYP', '22': 'NOTCH_BYP', '14': 'NOTCH_FIN', '24': 'NOTCH_FOUT', '21': 'LNA1_SW'}, 'NOTCH_N')
     block('bsf_fm')
     draw_filter(sh, 'bsf_fm', 60.96, 101.6, 'NOTCH_FIN', 'NOTCH_FOUT', 'band-stop 87.5-108 MHz, passes 48-72 and 118-175 MHz')
-    sh.text('LNA1 PHA-13LN+ (~20 dB) WITH BYPASS', 20, 150, 2)
+    sh.text('LNA1 PGA-103+ (~22-26 dB) WITH BYPASS', 20, 150, 2)
     block('k_lna1_in')
     relay(sh, 33.02, 182.88, {'11': 'LNA1_SW', '12': 'LNA1_BYP', '14': 'LNA1_I'}, 'LNA1_N')
     block('lna1')
-    amp_block(sh, 66.04, 195.58, 'LNA1', 'PHA-13LN+', 'LNA1_I', 'LNA1_O', 'LNA1_N',
+    amp_block(sh, 66.04, 195.58, 'LNA1', 'PGA-103+', 'LNA1_I', 'LNA1_O', 'LNA1_N',
               [470e-9, 2.2e-6], '1n', 'chokes: 470 nH (near pin) + 2.2 uH; DC blocks 1 nF')
     block('k_lna1_out')
     relay(sh, 172.72, 182.88, {'11': 'BANK_IN', '12': 'LNA1_BYP', '14': 'LNA1_O'}, 'LNA1_N')

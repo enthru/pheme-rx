@@ -1304,6 +1304,17 @@
    "stock": 316513,
    "jlc_stock": 373982,
    "description": "-55℃~+125℃ 1 300mΩ 500mA 600Ω@100MHz ±25% 0805 Ferrite Beads ROHS"
+  },
+  {
+   "value": "PGA-103+",
+   "package": "SOT-89-3",
+   "note": "",
+   "lcsc": "C3008207",
+   "mfr": "PGA-103+",
+   "tolerance": "",
+   "stock": 155,
+   "jlc_stock": 155,
+   "description": "1.5dB 18dB 23.2dBm 3V、5V 50MHz~4GHz 97mA Linearization design SOT-89-4 RF Amplifiers ROHS"
   }
  ]
 }
