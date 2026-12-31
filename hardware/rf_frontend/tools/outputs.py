@@ -62,6 +62,11 @@ def lcsc_parts():
 def lcsc_of(r, parts):
     return parts.get((r['Value'], pkg(r['Footprint']), r['Note']), {'lcsc': '', 'mfr': ''})
 
+def comment(r, parts):
+    # ICs and transistors: the part number itself, so JLCPCB does not ask to confirm a mismatch
+    mfr = lcsc_of(r, parts)['mfr']
+    return mfr if mfr and r['Reference'][0] in 'UQ' else r['Value']
+
 def desc(r, parts):
     # with a picked part the note's "e.g. ..." example is dropped
     mfr = lcsc_of(r, parts)['mfr']
@@ -108,7 +113,7 @@ def jlc_set(name, fit, prow, top_only, parts):
     refs = lambda g: ' '.join(r['Reference'] for r in g)
     jg = group(jlc, lambda r: (r['Value'], r['Footprint'], r['Dielectric'], r['Note']))
     write(os.path.join(jd, 'bom_jlcpcb.csv'), ['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'Description'],
-          [[g[0]['Value'], ','.join(r['Reference'] for r in g), pkg(g[0]['Footprint']), lcsc_of(g[0], parts)['lcsc'],
+          [[comment(g[0], parts), ','.join(r['Reference'] for r in g), pkg(g[0]['Footprint']), lcsc_of(g[0], parts)['lcsc'],
             desc(g[0], parts)] for g in jg])
     hg = group(hand, lambda r: (side(r), r['Value'], r['Footprint'], r['Dielectric']))
     hg.sort(key=lambda g: ({'top': 0, 'bottom': 1}.get(side(g[0]), 2), refkey(g[0]['Reference'])))
