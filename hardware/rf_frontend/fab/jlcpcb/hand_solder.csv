@@ -1,0 +1,11 @@
+Refs,Qty,Value,Footprint,MPN,Note
+FL1,1,TA2675A,rf_frontend:TA2675A,Tai-Saw TA2675A,
+H1 H2 H3 H4,4,M3,MountingHole:MountingHole_3.2mm_M3_Pad_Via,,
+J1,1,SMA ANT,Connector_Coaxial:SMA_Molex_73251-1153_EdgeMount_Horizontal,Molex 73251-1153,
+J2,1,SMA OUT (ADC),Connector_Coaxial:SMA_Molex_73251-1153_EdgeMount_Horizontal,Molex 73251-1153,
+J3,1,PWR/I2C,Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical,,
+J4,1,EXT OUT,Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical,,
+J5,1,EXT IO,Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical,,
+K1 K2 K3 K4 K5 K6 K7 K8 K9 K10 K11 K12 K13 K14 K15 K16,16,G6K-2F-Y DC4.5,Relay_SMD:Relay_DPDT_Omron_G6K-2F-Y,,"4.5 V coil, 23 mA"
+U2 U3,2,PHA-13LN+,Package_TO_SOT_SMD:SOT-89-3,,
+U4,1,PHA-1+,Package_TO_SOT_SMD:SOT-89-3,,

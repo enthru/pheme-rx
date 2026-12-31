@@ -118,6 +118,16 @@ RF lines are 0.36 mm microstrips over In1: 50 Ω with 0.21 mm prepreg (JLC04161H
 
 Reference designators of passives are on the fab layer; the silkscreen carries the filter numbers F1…F8 and the designators of ICs, relays and connectors. For soldering use the assembly drawing `fab/assembly.pdf`.
 
+### Assembly at JLCPCB
+
+`fab/jlcpcb/` holds the files for factory assembly: everything except the relays, the PHA-13LN+ and PHA-1+ amplifiers, the SAW filter, the SMA and the pin headers. `hand_solder.csv` lists those with quantities; they are soldered by hand afterwards.
+
+* The `LCSC Part #` column is empty: pick the LCSC numbers in the JLCPCB BOM editor by value, package and dielectric from the Description column.
+* There are parts on both sides: the bottom carries the drivers, the amplifier supply parts and whatever sits near the relays. Double-sided assembly costs more.
+* Rotations in `cpl_jlcpcb.csv` are KiCad's. For some packages (QFN, TSSOP, SOIC) JLCPCB's zero rotation differs: check pin 1 orientation in their preview before ordering.
+* Filter capacitors below 10 pF need a 0.1 pF step series with ±0.05 pF tolerance (e.g. Murata GJM15). If LCSC does not stock a value, use the nearest one with the same tolerance, or leave the position out and solder it yourself.
+
+
 ## Files
 
 | File | What |
@@ -127,7 +137,11 @@ Reference designators of passives are on the fab layer; the silkscreen carries t
 | `rf_frontend.kicad_pcb` | board |
 | `rf_frontend_pcb.pdf` | board copper layers |
 | `fab/rf_frontend_gerber.zip` | Gerbers and drill files for the factory |
-| `fab/bom.csv`, `fab/positions.csv`, `fab/assembly.pdf` | bill of materials, placement coordinates, assembly drawing |
+| `fab/bom_full.csv` | full bill of materials, DNP included |
+| `fab/bom_lc.csv` | only the fitted capacitors and inductors, by value and package, for ordering |
+| `fab/jlcpcb/bom_jlcpcb.csv`, `fab/jlcpcb/cpl_jlcpcb.csv` | BOM and placement for JLCPCB assembly |
+| `fab/jlcpcb/hand_solder.csv` | what JLCPCB does not fit and is soldered by hand |
+| `fab/positions.csv`, `fab/assembly.pdf` | coordinates of all parts, assembly drawing |
 | `rf_frontend.kicad_sym`, `rf_frontend.pretty/` | symbols for PE4312, TA2675A, MMIC and the TA2675A footprint |
 | `tools/filters.py` | LC filter synthesis against a mask, snapping to standard values, simulation with inductor Q; values in `tools/values/`, plots in `tools/plots/` |
 | `tools/gen_sch.py` | schematic generator from the description and the filter values |

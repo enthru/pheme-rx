@@ -3,7 +3,7 @@
 
 python3 outputs.py  ->  ../fab/ (gerbers zip, drill, BOM, positions, assembly PDF), ../img/ (renders)
 """
-import os, shutil, subprocess, zipfile
+import csv, os, re, shutil, subprocess, tempfile, zipfile
 from pcblib import PRJ
 
 PCB = os.path.join(PRJ, 'rf_frontend.kicad_pcb')
@@ -15,6 +15,91 @@ def run(*a):
     r = subprocess.run(['kicad-cli'] + list(a), capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(r.stdout + r.stderr)
+
+# hand-soldered on a JLCPCB assembled board: relays, the amplifier MMICs, the SAW filter
+# (bought separately), the edge SMA, through-hole parts
+JLC_SKIP = re.compile(r'G6K-2F|PHA-|TA2675|SMA|PinHeader|MountingHole')
+
+def refkey(r):
+    m = re.match(r'([A-Z]+)(\d+)', r)
+    return (m.group(1), int(m.group(2))) if m else (r, 0)
+
+def pkg(fp):
+    name = fp.split(':')[1]
+    m = re.search(r'_(0402|0603|0805|1206|1210)_', name)
+    return m.group(1) if m else name
+
+def group(rows, key):
+    g = {}
+    for r in rows:
+        g.setdefault(key(r), []).append(r)
+    return [sorted(v, key=lambda r: refkey(r['Reference'])) for _, v in sorted(g.items(), key=lambda kv: refkey(kv[1][0]['Reference']))]
+
+def write(path, head, rows):
+    with open(path, 'w', newline='') as f:
+        w = csv.writer(f, quoting=csv.QUOTE_MINIMAL)
+        w.writerow(head)
+        w.writerows(rows)
+
+def boms():
+    """bom_full.csv: everything; bom_lc.csv: capacitors and inductors to buy;
+    jlcpcb/: BOM + CPL for JLCPCB assembly without the hand-soldered parts, and their list"""
+    with tempfile.TemporaryDirectory() as td:
+        raw = os.path.join(td, 'raw.csv')
+        run('sch', 'export', 'bom', '-o', raw, '--fields', 'Reference,Value,Footprint,${DNP},MPN,Dielectric,Note,Alt',
+            '--group-by', '', SCH)
+        rows = list(csv.DictReader(open(raw)))
+    for r in rows:
+        r['DNP'] = 'DNP' if r.get('DNP') or '(DNP)' in r['Value'] else ''
+        r['Value'] = r['Value'].replace(' (DNP)', '')
+    old = os.path.join(FAB, 'bom.csv')
+    if os.path.exists(old): os.remove(old)
+    refs = lambda g: ' '.join(r['Reference'] for r in g)
+    # full
+    full = group(rows, lambda r: (r['Value'], r['Footprint'], r['DNP'], r['Dielectric'], r['Note']))
+    write(os.path.join(FAB, 'bom_full.csv'), ['Refs', 'Qty', 'Value', 'Footprint', 'DNP', 'MPN', 'Dielectric', 'Note', 'Alt'],
+          [[refs(g), len(g), g[0]['Value'], g[0]['Footprint'], g[0]['DNP'], g[0]['MPN'], g[0]['Dielectric'], g[0]['Note'], g[0]['Alt']] for g in full])
+    # capacitors and inductors, fitted only
+    lc = [r for r in rows if r['Reference'][0] in 'CL' and not r['DNP']]
+    lcg = group(lc, lambda r: (r['Reference'][0], pkg(r['Footprint']), r['Dielectric'], r['Note'], r['Value']))
+    lcg.sort(key=lambda g: (g[0]['Reference'][0], pkg(g[0]['Footprint']), g[0]['Dielectric'], g[0]['Note'], unit(g[0]['Value'])))
+    write(os.path.join(FAB, 'bom_lc.csv'), ['Type', 'Value', 'Package', 'Qty', 'Dielectric', 'Note', 'Refs'],
+          [['capacitor' if g[0]['Reference'][0] == 'C' else 'inductor', g[0]['Value'], pkg(g[0]['Footprint']), len(g),
+            g[0]['Dielectric'], g[0]['Note'] or lc_hint(g[0]), refs(g)] for g in lcg])
+    # JLCPCB
+    jd = os.path.join(FAB, 'jlcpcb')
+    os.makedirs(jd, exist_ok=True)
+    fit = [r for r in rows if not r['DNP']]
+    jlc = [r for r in fit if not JLC_SKIP.search(r['Value'] + ' ' + r['Footprint'])]
+    hand = [r for r in fit if JLC_SKIP.search(r['Value'] + ' ' + r['Footprint'])]
+    jg = group(jlc, lambda r: (r['Value'], r['Footprint'], r['Dielectric']))
+    write(os.path.join(jd, 'bom_jlcpcb.csv'), ['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'Description'],
+          [[g[0]['Value'], ','.join(r['Reference'] for r in g), pkg(g[0]['Footprint']), '',
+            ' '.join(x for x in (g[0]['MPN'], g[0]['Dielectric'], g[0]['Note']) if x)] for g in jg])
+    hg = group(hand, lambda r: (r['Value'], r['Footprint']))
+    write(os.path.join(jd, 'hand_solder.csv'), ['Refs', 'Qty', 'Value', 'Footprint', 'MPN', 'Note'],
+          [[refs(g), len(g), g[0]['Value'], g[0]['Footprint'], g[0]['MPN'], g[0]['Note']] for g in hg])
+    with tempfile.TemporaryDirectory() as td:
+        pos = os.path.join(td, 'pos.csv')
+        run('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '--exclude-dnp', '-o', pos, PCB)
+        prow = list(csv.DictReader(open(pos)))
+    keep = {r['Reference'] for r in jlc}
+    # board coordinates: origin at the bottom-left corner (page 100, 115 mm), Y up
+    write(os.path.join(jd, 'cpl_jlcpcb.csv'), ['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'],
+          [[p['Ref'], f"{float(p['PosX']) - 100:.4f}mm", f"{float(p['PosY']) + 115:.4f}mm",
+            'Top' if p['Side'] == 'top' else 'Bottom', f"{float(p['Rot']):.0f}"]
+           for p in sorted(prow, key=lambda p: refkey(p['Ref'])) if p['Ref'] in keep])
+
+def lc_hint(r):
+    # filter capacitors below 10 pF come in 0.1 pF steps (e.g. Murata GJM15, Johanson 0402): tight tolerance
+    if r['Reference'][0] == 'C' and 'C0G' in r['Dielectric'] and unit(r['Value']) < 10e-12:
+        return '0.1 pF step series, tolerance +-0.05 pF (e.g. Murata GJM15)'
+    return ''
+
+def unit(v):
+    m = re.match(r'([\d.]+)\s*([pnuµm]?)', v)
+    if not m: return 0
+    return float(m.group(1)) * {'p': 1e-12, 'n': 1e-9, 'u': 1e-6, 'µ': 1e-6, 'm': 1e-3, '': 1}[m.group(2)]
 
 def main():
     os.makedirs(FAB, exist_ok=True); os.makedirs(IMG, exist_ok=True)
@@ -31,10 +116,7 @@ def main():
     shutil.rmtree(g)
     run('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both',
         '-o', os.path.join(FAB, 'positions.csv'), PCB)
-    run('sch', 'export', 'bom', '-o', os.path.join(FAB, 'bom.csv'),
-        '--fields', 'Reference,Value,Footprint,${QUANTITY},${DNP},MPN,Dielectric,Note,Alt',
-        '--labels', 'Refs,Value,Footprint,Qty,DNP,MPN,Dielectric,Note,Alt',
-        '--group-by', 'Value,Footprint,${DNP}', '--ref-range-delimiter', '', SCH)
+    boms()
     # assembly drawings: top and bottom, references on the fab layers
     run('pcb', 'export', 'pdf', '--mode-multipage', '--sp', '--cdnp', '--black-and-white',
         '-l', 'F.Fab,B.Fab', '--cl', 'Edge.Cuts', '-o', os.path.join(FAB, 'assembly.pdf'), PCB)
