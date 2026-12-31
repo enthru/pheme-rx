@@ -123,7 +123,7 @@ Reference designators of passives are on the fab layer; the silkscreen carries t
 `fab/jlcpcb/` holds the files for factory assembly: everything except the relays, the PHA-13LN+ and PHA-1+ amplifiers, the SAW filter, the SMA and the pin headers. `hand_solder.csv` lists those with quantities; they are soldered by hand afterwards.
 
 * The `LCSC Part #` column is empty: pick the LCSC numbers in the JLCPCB BOM editor by value, package and dielectric from the Description column.
-* There are parts on both sides: the bottom carries the drivers, the amplifier supply parts and whatever sits near the relays. Double-sided assembly costs more.
+* There are parts on both sides: the bottom carries the drivers, the amplifier supply parts and whatever sits near the relays. Double-sided assembly costs more. `fab/jlcpcb_top/` is the same set of files for the top side only: the factory fits the whole RF path (all 0402 parts and filter inductors, the attenuator, the expanders), and the bottom is soldered by hand. That is 39 parts, 0603 the smallest: relays, drivers, transistors, chokes and the amplifier supply parts. `hand_solder.csv` there lists them by side.
 * Rotations in `cpl_jlcpcb.csv` are KiCad's. For some packages (QFN, TSSOP, SOIC) JLCPCB's zero rotation differs: check pin 1 orientation in their preview before ordering.
 * Filter capacitors below 10 pF need a 0.1 pF step series with ±0.05 pF tolerance (e.g. Murata GJM15). If LCSC does not stock a value, use the nearest one with the same tolerance, or leave the position out and solder it yourself.
 
@@ -141,6 +141,7 @@ Reference designators of passives are on the fab layer; the silkscreen carries t
 | `fab/bom_lc.csv` | only the fitted capacitors and inductors, by value and package, for ordering |
 | `fab/jlcpcb/bom_jlcpcb.csv`, `fab/jlcpcb/cpl_jlcpcb.csv` | BOM and placement for JLCPCB assembly |
 | `fab/jlcpcb/hand_solder.csv` | what JLCPCB does not fit and is soldered by hand |
+| `fab/jlcpcb_top/` | the same for assembly of the top side only |
 | `fab/positions.csv`, `fab/assembly.pdf` | coordinates of all parts, assembly drawing |
 | `rf_frontend.kicad_sym`, `rf_frontend.pretty/` | symbols for PE4312, TA2675A, MMIC and the TA2675A footprint |
 | `tools/filters.py` | LC filter synthesis against a mask, snapping to standard values, simulation with inductor Q; values in `tools/values/`, plots in `tools/plots/` |

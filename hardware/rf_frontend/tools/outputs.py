@@ -66,29 +66,38 @@ def boms():
     write(os.path.join(FAB, 'bom_lc.csv'), ['Type', 'Value', 'Package', 'Qty', 'Dielectric', 'Note', 'Refs'],
           [['capacitor' if g[0]['Reference'][0] == 'C' else 'inductor', g[0]['Value'], pkg(g[0]['Footprint']), len(g),
             g[0]['Dielectric'], g[0]['Note'] or lc_hint(g[0]), refs(g)] for g in lcg])
-    # JLCPCB
-    jd = os.path.join(FAB, 'jlcpcb')
-    os.makedirs(jd, exist_ok=True)
+    # JLCPCB: both sides; top side only (one-sided assembly, the bottom by hand)
+    with tempfile.TemporaryDirectory() as td:
+        pos = os.path.join(td, 'pos.csv')
+        run('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '--exclude-dnp', '-o', pos, PCB)
+        prow = {p['Ref']: p for p in csv.DictReader(open(pos))}
     fit = [r for r in rows if not r['DNP']]
-    jlc = [r for r in fit if not JLC_SKIP.search(r['Value'] + ' ' + r['Footprint'])]
-    hand = [r for r in fit if JLC_SKIP.search(r['Value'] + ' ' + r['Footprint'])]
+    jlc_set('jlcpcb', fit, prow, False)
+    jlc_set('jlcpcb_top', fit, prow, True)
+
+def jlc_set(name, fit, prow, top_only):
+    jd = os.path.join(FAB, name)
+    os.makedirs(jd, exist_ok=True)
+    side = lambda r: prow[r['Reference']]['Side'] if r['Reference'] in prow else ''
+    ok = lambda r: (not JLC_SKIP.search(r['Value'] + ' ' + r['Footprint']) and r['Reference'] in prow
+                    and (not top_only or side(r) == 'top'))
+    jlc = [r for r in fit if ok(r)]
+    hand = [r for r in fit if not ok(r)]
+    refs = lambda g: ' '.join(r['Reference'] for r in g)
     jg = group(jlc, lambda r: (r['Value'], r['Footprint'], r['Dielectric']))
     write(os.path.join(jd, 'bom_jlcpcb.csv'), ['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'Description'],
           [[g[0]['Value'], ','.join(r['Reference'] for r in g), pkg(g[0]['Footprint']), '',
             ' '.join(x for x in (g[0]['MPN'], g[0]['Dielectric'], g[0]['Note']) if x)] for g in jg])
-    hg = group(hand, lambda r: (r['Value'], r['Footprint']))
-    write(os.path.join(jd, 'hand_solder.csv'), ['Refs', 'Qty', 'Value', 'Footprint', 'MPN', 'Note'],
-          [[refs(g), len(g), g[0]['Value'], g[0]['Footprint'], g[0]['MPN'], g[0]['Note']] for g in hg])
-    with tempfile.TemporaryDirectory() as td:
-        pos = os.path.join(td, 'pos.csv')
-        run('pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '--exclude-dnp', '-o', pos, PCB)
-        prow = list(csv.DictReader(open(pos)))
-    keep = {r['Reference'] for r in jlc}
+    hg = group(hand, lambda r: (side(r), r['Value'], r['Footprint'], r['Dielectric']))
+    hg.sort(key=lambda g: ({'top': 0, 'bottom': 1}.get(side(g[0]), 2), refkey(g[0]['Reference'])))
+    write(os.path.join(jd, 'hand_solder.csv'), ['Side', 'Refs', 'Qty', 'Value', 'Footprint', 'MPN', 'Dielectric', 'Note'],
+          [[side(g[0]) or 'through-hole', refs(g), len(g), g[0]['Value'], g[0]['Footprint'], g[0]['MPN'],
+            g[0]['Dielectric'], g[0]['Note']] for g in hg])
     # board coordinates: origin at the bottom-left corner (page 100, 115 mm), Y up
     write(os.path.join(jd, 'cpl_jlcpcb.csv'), ['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'],
           [[p['Ref'], f"{float(p['PosX']) - 100:.4f}mm", f"{float(p['PosY']) + 115:.4f}mm",
             'Top' if p['Side'] == 'top' else 'Bottom', f"{float(p['Rot']):.0f}"]
-           for p in sorted(prow, key=lambda p: refkey(p['Ref'])) if p['Ref'] in keep])
+           for p in (prow[r['Reference']] for r in sorted(jlc, key=lambda r: refkey(r['Reference'])))])
 
 def lc_hint(r):
     # filter capacitors below 10 pF come in 0.1 pF steps (e.g. Murata GJM15, Johanson 0402): tight tolerance
