@@ -145,7 +145,6 @@ Reference designators of passives are on the fab layer; the silkscreen carries t
 | `fab/rf_frontend_gerber.zip` | Gerbers and drill files for the factory |
 | `fab/bom_full.csv` | full bill of materials, DNP included |
 | `fab/bom_lc.csv` | only the fitted capacitors and inductors, by value and package, for ordering |
-| `fab/bom_mouser.csv` | a Mouser order (upload to their BOM Tool, columns Mfr. Part Number and Quantity): part numbers Mouser carries, passives rounded up to tens; quantities for one board (`MOUSER_BOARDS` in `tools/outputs.py`). Without the relays, connectors, SAW filter, PHA-1+, PGA-103+ and PCA9555: those are bought elsewhere (`MOUSER_SKIP`) |
 | `fab/jlcpcb/bom_jlcpcb.csv`, `fab/jlcpcb/cpl_jlcpcb.csv` | BOM and placement for JLCPCB assembly |
 | `fab/jlcpcb/hand_solder.csv` | what JLCPCB does not fit and is soldered by hand |
 | `fab/jlcpcb_top/` | the same for assembly of the top side only |
