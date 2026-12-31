@@ -154,7 +154,6 @@ MOUSER_HAND = {
 # LCSC picks of makers Mouser does not carry -> an equivalent it does
 # (and the ones Mouser has no stock of, as its BOM Tool reported)
 MOUSER_SWAP = {
-    '0805CS-240XGRC': 'LQW2BAN24NG00L',
     'C0603C391F5GACTU': 'CC0603JRNPO9BN391',
     'GZ2012D601TF': 'BLM21PG601SN1D', 'AO3401A': 'SI2367DS-T1-BE3',
     'CS3216X7R226K160NRI': 'GRM31CZ71C226ME15L', 'CQ0402BRNPO9BN3R2': 'GJM1555C1H3R2WB01D',
