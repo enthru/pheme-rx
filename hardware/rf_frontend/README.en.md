@@ -12,7 +12,7 @@ SMA ANT ─► DC block ─► PE4312 0…31.5 dB ─► HF/VHF relay
   HF:  ─► [HPF 1.8 MHz, bypass] ─► LPF 30 MHz (elliptic, 9th order) ─► [PHA-13LN+ ~20 dB, bypass] ─┐
                                                                                                   │
   VHF: ─► HPF 46 MHz ─► [notch 87.5–108, bypass] ─► [LNA1 PHA-13LN+ ~20 dB, bypass]                │
-          ─► bank: 2 m SAW | 6 m | 4 m | FM | VOR | air | marine | SATCOM | no filter              │
+          ─► bank F1…F8: 6 m | 4 m | FM | VOR | air | marine | 2 m SAW | SATCOM | no filter       │
           ─► LNA2 PHA-1+ ~20 dB ─────────────────────────────────────────────────────────────────┤
                                                                                      HF/VHF relay ┘
                                                                                           ─► DC block ─► SMA ADC
@@ -54,7 +54,20 @@ I2C, 3.3 V, 4.7 kΩ pull-ups on the board. Two PCA9555 with their pins used as o
 
 Turn on one bank relay at a time: the relays form a chain, and a relay that is off routes the signal past its filter.
 
-**PCA9555 0x21**: P0.0 — DATA, P0.1 — CLK, P0.2 — LE of the PE4312 attenuator (serial mode, 6 bits, MSB C16 first, then an LE pulse). The other 13 lines go to the EXT_IO1…13 pads.
+The silkscreen marks the bank filters by number only, so any place can take a filter for another band. Default values:
+
+| Place | Filter | Bit |
+|---|---|---|
+| F1 | 6 m, 50–54 MHz | 0x20 P0.5 |
+| F2 | 4 m and OIRT, 66–74 MHz | 0x20 P0.6 |
+| F3 | FM broadcast, 87.5–108 MHz | 0x20 P0.7 |
+| F4 | VOR/ILS, 108–118 MHz | 0x20 P1.0 |
+| F5 | air band, 118–138 MHz | 0x20 P1.1 |
+| F6 | marine, 156–162 MHz | 0x20 P1.2 |
+| F7 | 2 m, SAW TA2675A | 0x20 P0.4 |
+| F8 | SATCOM, 243–270 MHz | 0x20 P1.4 |
+
+**PCA9555 0x21**: P0.0 — DATA, P0.1 — CLK, P0.2 — LE of the PE4312 attenuator (serial mode, 6 bits, MSB C16 first, then an LE pulse). The other 13 lines go to the EXT IO 2×8 header together with +3.3 V and ground.
 
 EXT_O1…3 are spare driver outputs (open drain, up to 500 mA, clamp diodes to +5 V) for external relays.
 
@@ -85,7 +98,25 @@ Current: logic about 5 mA, relays 23 mA each, PHA-13LN+ about 140 mA, PHA-1+ abo
 | AP2112K-3.3 | 1 | 3.3 V |
 | Molex 73251-1153 | 2 | edge-mount SMA |
 
-Filter inductors are high-Q wire-wound parts: 0805 (e.g. Coilcraft 0805HP) on VHF and in the LPF, 1210 in the 1.8 MHz HPF. Filter capacitors are C0G/NP0. Optional: the MW broadcast HPF (without it a 0 Ω jumper replaces the relay), the 4 m filter, input protection diodes.
+Filter inductors are high-Q wire-wound parts: 0805 (e.g. Coilcraft 0805HP) on VHF and in the LPF, 1210 in the 1.8 MHz HPF. Filter capacitors are C0G/NP0, 0402 (0603 in the 1.8 MHz HPF): 0402 has less parasitic inductance, and the bank filters fit a 12×10 mm cell. Optional: the MW broadcast HPF (without it a 0 Ω jumper replaces the relay), the 4 m filter, input protection diodes.
+
+## Board
+
+![Top](img/top.png)
+![Bottom](img/bottom.png)
+
+4 layers, 80×65 mm, 1.6 mm thick (for the 73251-1153 edge-mount SMA). Layers:
+
+| Layer | What |
+|---|---|
+| F.Cu (top) | the whole RF path: attenuator, filters, amplifiers, SMA; expanders and the 3.3 V regulator |
+| In1.Cu | solid ground, reference plane for the top RF lines |
+| In2.Cu | ground, control and power |
+| B.Cu (bottom) | relays, drivers, amplifier supply parts |
+
+RF lines are 0.36 mm microstrips over In1: 50 Ω with 0.21 mm prepreg (JLC04161H-7628 stackup, εr ≈ 4.4). RF nets run on the outer layers only, and every grounded filter pin has its own via to ground. The relays sit on the back side right under their filters.
+
+Reference designators of passives are on the fab layer; the silkscreen carries the filter numbers F1…F8 and the designators of ICs, relays and connectors. For soldering use the assembly drawing `fab/assembly.pdf`.
 
 ## Files
 
@@ -93,8 +124,15 @@ Filter inductors are high-Q wire-wound parts: 0805 (e.g. Coilcraft 0805HP) on VH
 |---|---|
 | `rf_frontend.kicad_pro`, `*.kicad_sch` | KiCad project: input and HF, VHF, filter bank, control |
 | `rf_frontend.pdf` | schematic as PDF |
+| `rf_frontend.kicad_pcb` | board |
+| `rf_frontend_pcb.pdf` | board copper layers |
+| `fab/rf_frontend_gerber.zip` | Gerbers and drill files for the factory |
+| `fab/bom.csv`, `fab/positions.csv`, `fab/assembly.pdf` | bill of materials, placement coordinates, assembly drawing |
 | `rf_frontend.kicad_sym`, `rf_frontend.pretty/` | symbols for PE4312, TA2675A, MMIC and the TA2675A footprint |
 | `tools/filters.py` | LC filter synthesis against a mask, snapping to standard values, simulation with inductor Q; values in `tools/values/`, plots in `tools/plots/` |
 | `tools/gen_sch.py` | schematic generator from the description and the filter values |
+| `tools/gen_pcb.py` | placement: filter chains, blocks, relays under their filters; tracks inside the filters and ground vias |
+| `tools/route.py` | net classes, ground pours, routing of the rest with freerouting (needs Java 25) |
+| `tools/outputs.py` | Gerbers, BOM, positions, PDFs and renders |
 
-The schematic is generated by a script: edits made by hand in KiCad are overwritten the next time `gen_sch.py` runs.
+The schematic and the board are generated by scripts: `gen_sch.py` rewrites the schematic, `gen_pcb.py` and `route.py` rewrite the whole board, hand edits included. The project is KiCad 10; older versions cannot open it.

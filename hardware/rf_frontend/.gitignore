@@ -5,3 +5,8 @@ _autosave-*
 *.lck
 tools/__pycache__/
 tools/parts.json
+tools/route.dsn
+tools/route.ses
+tools/*.log
+*.kicad_prl
+freerouting.json

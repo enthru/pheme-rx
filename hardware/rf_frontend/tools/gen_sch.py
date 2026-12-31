@@ -125,7 +125,7 @@ ALLPARTS = []        # for the BOM/netlist checks
 CUR = {'blk': None, 'tag': {}}   # current PCB block and role of the parts being drawn
 
 def block(name):
-    CUR['blk'] = name; CUR['tag'] = {}
+    CUR['blk'] = name; CUR['tag'] = {}; CUR['vhf'] = False
 
 def tag(**kw):
     CUR['tag'] = kw
@@ -294,6 +294,11 @@ def fmt(v, unit):
     return f'{v:g}{unit}'
 
 FP_C = 'Capacitor_SMD:C_0603_1608Metric'
+FP_C0402 = 'Capacitor_SMD:C_0402_1005Metric'
+
+def small_c(v):
+    """filters and 1 nF VHF DC blocks use 0402 C0G (lower parasitics, compact layout)"""
+    return FP_C0402 if CUR.get('vhf') and v <= 1.01e-9 else FP_C
 FP_C0805 = 'Capacitor_SMD:C_0805_2012Metric'
 FP_C1206 = 'Capacitor_SMD:C_1206_3216Metric'
 FP_R = 'Resistor_SMD:R_0603_1608Metric'
@@ -314,7 +319,7 @@ def ind_fields(v):
 # vertical two-pin part centred at (x, y): pins at y-3.81 and y+3.81
 def vpart(sh, kind, v, x, y, dnp=False, fp=None, fields=None):
     if kind == 'C':
-        return sh.part('Device:C', 'C', fmt(v, 'F'), x, y, 0, fp=fp or FP_C, dnp=dnp, fields=fields or cap_fields(v))
+        return sh.part('Device:C', 'C', fmt(v, 'F'), x, y, 0, fp=fp or small_c(v), dnp=dnp, fields=fields or cap_fields(v))
     if kind == 'L':
         return sh.part('Device:L', 'L', fmt(v, 'H'), x, y, 0, fp=fp or ind_fp(v), dnp=dnp, fields=fields or ind_fields(v))
     if kind == 'R':
@@ -326,7 +331,7 @@ def vpart(sh, kind, v, x, y, dnp=False, fp=None, fields=None):
 def hpart(sh, kind, v, x, y, dnp=False, fp=None, fields=None):
     cx = r(x + 3.81)
     if kind == 'C':
-        return sh.part('Device:C', 'C', fmt(v, 'F'), cx, y, 90, fp=fp or FP_C, dnp=dnp, fields=fields or cap_fields(v))
+        return sh.part('Device:C', 'C', fmt(v, 'F'), cx, y, 90, fp=fp or small_c(v), dnp=dnp, fields=fields or cap_fields(v))
     if kind == 'L':
         return sh.part('Device:L', 'L', fmt(v, 'H'), cx, y, 90, fp=fp or ind_fp(v), dnp=dnp, fields=fields or ind_fields(v))
     if kind == 'R':
@@ -344,6 +349,7 @@ PITCH = 7.62   # vertical spacing of parallel horizontal parts
 PITCH_X = 10.16   # spacing of shunt columns, leaves room for reference and value text
 
 def draw_filter(sh, name, x0, y0, net_in, net_out, title):
+    CUR['vhf'] = not name.startswith('hpf_bcb')   # nF values of the MW HPF stay 0603
     els = json.load(open(os.path.join(HERE, 'values', name + '.json')))
     if title: sh.text(title, x0, r(y0 - 22.86), 1.6)
     x = x0
@@ -363,10 +369,9 @@ def draw_filter(sh, name, x0, y0, net_in, net_out, title):
             vpart(sh, kind, v, xc, r(yy + 3.81))
             yy = r(yy + 7.62)
         gnd(sh, xc, yy)
-    for e in els:
+    for ei, e in enumerate(els):
         t = e['type']
         caps = e.get('C', [])
-        ei = els.index(e)
         if t in ('shC', 'shL', 'shLCs', 'shLCp'):
             x = r(x + 2.54)
             if t == 'shLCs' and len(caps) > 1:
@@ -445,7 +450,7 @@ def dc_block(sh, x, y, net_a, net_b, big='4.7u', la=True, lb=True):
     old = dict(CUR['tag'])
     tag(role='dc', n=0, **old)
     hpart(sh, 'C', {'4.7u': 4.7e-6, '100n': 100e-9, '1n': 1e-9}[big], x, y,
-          fp=FP_C0805 if big == '4.7u' else FP_C)
+          fp=FP_C0805 if big == '4.7u' else None)
     if big != '1n':
         sh.wire(x, y, x, r(y - PITCH)); sh.wire(r(x + 7.62), y, r(x + 7.62), r(y - PITCH))
         tag(role='dc', n=1, **old)
@@ -455,6 +460,7 @@ def dc_block(sh, x, y, net_a, net_b, big='4.7u', la=True, lb=True):
 
 def amp_block(sh, x, y, name, value, net_in, net_out, en_net, chokes, big, note):
     """MMIC with DC blocks, two-stage bias choke, switched and filtered 5 V supply."""
+    CUR['vhf'] = name != 'HFA'
     sh.text(note, x, r(y + 15.24), 1.6)
     ux = r(x + 22.86)
     tag(side='in')
@@ -612,14 +618,14 @@ def sheet_vhf():
               [470e-9, 2.2e-6], '1n', 'chokes: 470 nH (near pin) + 2.2 uH; DC blocks 1 nF')
     return sh
 
-BANK = [  # (filter json or 'saw', title, coil net)
-    ('saw', 'SAW TA2675A 144-148 MHz (2 m)', 'SAW_N'),
+BANK = [  # chain order = position on the board (F1..F8); (filter json or 'saw', title, coil net)
     ('bpf_6m', 'BPF 6 m 50-54 MHz', 'B6M_N'),
     ('bpf_4m', 'BPF 4 m / OIRT 66-74 MHz (optional)', 'B4M_N'),
     ('bpf_fm', 'BPF FM broadcast 87.5-108 MHz', 'BFM_N'),
     ('bpf_vor', 'BPF VOR/ILS 108-118 MHz', 'VOR_N'),
     ('bpf_air', 'BPF air band + NOAA/Meteor 118-138 MHz', 'AIR_N'),
     ('bpf_marine', 'BPF marine 156-162 MHz', 'MAR_N'),
+    ('saw', 'SAW TA2675A 144-148 MHz (2 m)', 'SAW_N'),
     ('bpf_sat', 'BPF UHF SATCOM 243-270 MHz (251.5-270 clean, 243-251.5 overlaps itself)', 'SAT_N'),
 ]
 
@@ -631,7 +637,7 @@ def sheet_bank():
         a = 'BANK_IN' if i == 0 else f'BANK_{i}'
         b = 'BANK_OUT' if i == len(BANK) - 1 else f'BANK_{i + 1}'
         fi, fo = f'F{i + 1}_IN', f'F{i + 1}_OUT'
-        sh.text(title, 50.8, r(y - 15.24), 2)
+        sh.text(f'F{i + 1}: {title}', 50.8, r(y - 15.24), 2)
         block(f'k_bank{i + 1}')
         relay(sh, 33.02, y, {'11': a, '12': f'BYP{i + 1}', '22': f'BYP{i + 1}', '14': fi, '24': fo, '21': b}, coil)
         block(f'bank{i + 1}')
@@ -662,9 +668,9 @@ def sheet_control():
             nets={'1': '+5V', '2': 'EXT_O1', '3': 'EXT_O2', '4': 'EXT_O3', '5': 'GND'})
     sh.text('spare open-drain driver outputs (500 mA)', 20, 102, 1.27)
     ext = {str(i + 1): f'EXT_IO{i + 1}' for i in range(13)}
-    ext.update({'14': '+3V3', '15': 'GND'})
-    sh.part('Connector_Generic:Conn_01x15', 'J', 'EXT IO', 30.48, 137.16, 0, mirror=True,
-            fp='Connector_PinHeader_2.54mm:PinHeader_1x15_P2.54mm_Vertical', nets=ext)
+    ext.update({'14': '+3V3', '15': 'GND', '16': 'GND'})
+    sh.part('Connector_Generic:Conn_02x08_Odd_Even', 'J', 'EXT IO', 30.48, 137.16, 0,
+            fp='Connector_PinHeader_2.54mm:PinHeader_2x08_P2.54mm_Vertical', nets=ext)
     sh.text('spare 3.3 V GPIO of U (0x21)', 20, 162, 1.27)
     # power
     sh.text('3.3 V LDO', 80, 22, 2)
