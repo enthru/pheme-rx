@@ -88,6 +88,23 @@ bool touch::begin(int, int) { return true; }
 bool touch::read(int &, int &) { return false; }
 void fpga::debugInfo(uint32_t &b, uint32_t &t, uint8_t r[12]) { b = t = 0; memset(r, 0, 12); }
 
+// ---------------- simulated RF front-end board ----------------
+#include "frontend.h"
+namespace frontend {
+const uint16_t BANK[8] = {R_F1, R_F2, R_F3, R_F4, R_F5, R_F6, R_F7, R_F8};
+static bool s_man = false;
+static State s_m = {0, 0};
+State autoState(double hz) { return hz < 30.72e6 ? State{(uint16_t)(hz >= 1.8e6 ? R_MW : 0), 0} : State{(uint16_t)(R_VHF | R_LNA1 | R_NOTCH), 0}; }
+void setManual(bool on) { s_man = on; }
+bool manual() { return s_man; }
+void setManualState(State s) { s_m = s; }
+State manualState() { return s_m; }
+State applied();
+bool present(int) { return true; }
+uint32_t errors() { return 0; }
+void poll(double) {}
+}
+
 // ---------------- simulated radio ----------------
 static RadioSettings S;
 static bool g_link = true, g_ovl = false;
@@ -390,6 +407,10 @@ int main()
     cmd("T380,30"); run(6); cmd("T183,171"); run(6); save("out/net.ppm"); cmd("T160,69"); run(6);
     cmd("T60,240"); run(6); cmd("T296,171"); run(6); save("out/usb.ppm");
     cmd("T60,240"); run(6); cmd("T409,171"); run(6); save("out/tools.ppm");
+    // FRONT END page: AUTO, then MANUAL with F3 and 1.5 dB
+    cmd("T280,165"); run(6); save("out/frontend.ppm");
+    cmd("T420,240"); run(6); cmd("T235,147"); run(6); cmd("T447,187"); run(6); cmd("T380,187"); run(6); save("out/frontend_manual.ppm");
+    cmd("T314,240"); run(6); cmd("T60,240"); run(6);
     cmd("T190,117"); run(6); cmd("T421,149"); run(6); save("out/cal.ppm");
     cmd("T60,240"); run(6);
     cmd("T374,69"); run(30); save("out/selftest.ppm");
@@ -514,3 +535,5 @@ int main()
     }
     return 0;
 }
+
+frontend::State frontend::applied() { return s_man ? s_m : autoState(S.freq); }

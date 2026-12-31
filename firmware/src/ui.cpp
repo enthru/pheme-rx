@@ -4,6 +4,7 @@
 #include <sys/time.h>
 #include "config.h"
 #include "radio.h"
+#include "frontend.h"
 #include "fpga_link.h"
 #include "touch_gt911.h"
 #include "canvas.h"
@@ -598,7 +599,7 @@ static void setTheme(int i)
 }
 
 // ---------------- popups ----------------
-enum Popup { P_NONE, P_BAND, P_MODE, P_BW, P_AGC, P_STEP, P_VOL, P_KEYPAD, P_SETUP, P_WIFI, P_TEXT, P_CAL, P_REC, P_VIEW, P_TEST, P_FPGA, P_NET, P_USB, P_TOOLS, P_WF, P_SCREEN, P_BTNS };
+enum Popup { P_NONE, P_BAND, P_MODE, P_BW, P_AGC, P_STEP, P_VOL, P_KEYPAD, P_SETUP, P_WIFI, P_TEXT, P_CAL, P_REC, P_VIEW, P_TEST, P_FPGA, P_NET, P_USB, P_TOOLS, P_WF, P_SCREEN, P_BTNS, P_FE };
 static char kp_buf[12];                  // keypad entry
 static int kp_len = 0;
 static const char *KP_KEYS[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "DEL", "MHz", "kHz", "CANCEL"};
@@ -609,7 +610,7 @@ static bool rec_from_hdr = false;
 static bool span_open = false;      // SETTINGS: the SPAN drop-down list is open   // P_REC opened from the header's REC mark, not from SETTINGS
 // Menu pages take the whole screen (header and buttons hidden); the quick popups
 // (band, mode, filter, AGC, step, volume, keypad) stay over the panorama.
-static bool fullPage() { return pop == P_SETUP || pop == P_VIEW || pop == P_CAL || pop == P_REC || pop == P_WIFI || pop == P_TEST || pop == P_FPGA || pop == P_NET || pop == P_USB || pop == P_TOOLS || pop == P_SCREEN || pop == P_BTNS; }
+static bool fullPage() { return pop == P_SETUP || pop == P_VIEW || pop == P_CAL || pop == P_REC || pop == P_WIFI || pop == P_TEST || pop == P_FPGA || pop == P_NET || pop == P_USB || pop == P_TOOLS || pop == P_SCREEN || pop == P_BTNS || pop == P_FE; }
 // SETTINGS and the section pages under it share the S_* codes
 static bool setupPage(Popup p) { return p == P_SETUP || p == P_NET || p == P_USB || p == P_TOOLS; }
 static const int FP_X = 4, FP_Y = 4, FP_W = LCD_W - 8, FP_H = LCD_H - 8;
@@ -635,12 +636,18 @@ enum { K_SHIFT = 1, K_DEL, K_LAYER, K_SPACE, K_OK, K_CANCEL };
 
 // settings (P_SETUP): item codes in Item::extra
 enum { S_ZOOM = 10 /* +0..4: 480, 240, 120, 60, 30 kHz */, S_SPAN = 16, S_WIFI_ON = 20, S_WIFI_NET, S_SYNC, S_TONE = 29, S_CAL, S_REC, S_TEST, S_FPGA, S_USB = 35 /* +0..3: OFF, AUDIO, I/Q, DISK */, S_VIEW = 40,
-       S_NET_PG, S_USB_PG, S_TOOLS_PG, S_BACK, S_SCREEN, S_BTNS };
+       S_NET_PG, S_USB_PG, S_TOOLS_PG, S_BACK, S_SCREEN, S_BTNS, S_FE_PG };
 // console test of the USB mode: survives the reboot, runs it for a while, reboots back
 RTC_NOINIT_ATTR static uint32_t usb_test;
 static const uint32_t USB_TEST_MAGIC = 0x55B70000;
 static const int SET_LABEL_W = 84;       // row captions on the left
 static const int SET_PAGES_Y = FP_R0 + 62;   // SETTINGS: the page buttons, under the divider
+
+// RF front-end board (P_FE): HF row, VHF row, bank F1..F8, attenuator, mode
+enum { E_HF = 1, E_MW, E_HFA, E_VHF, E_NOTCH, E_LNA1, E_BANK = 10 /* +0..7 */, E_ATT = 20 /* +0..3: -1, -0.5, +0.5, +1 dB */,
+       E_ATT0 = 24, E_AUTO = 30, E_MAN, E_BACK };
+static const int FE_ROW = 40, FE_IH = 34;
+static uint32_t fe_draw_ms = 0;
 
 // calibration (P_CAL): item codes
 enum { C_SM = 40 /* +0..3: -1, -0.1, +0.1, +1 dB */, C_SM_S9 = 44, C_PPM = 50 /* +0..3 */, C_PPM_ZERO = 54,
@@ -736,6 +743,7 @@ static const char *popTitle()
     case P_NET:   return "WI-FI";
     case P_USB:   return "USB";
     case P_TOOLS: return "TOOLS";
+    case P_FE:    return "FRONT END";
     case P_WIFI:  return wifi_scanning ? "WI-FI: SCANNING..." : "WI-FI: CHOOSE A NETWORK";
     case P_TEXT:  return tx_title;
     default:     return "";
@@ -912,6 +920,9 @@ static void openPopup(Popup p, int btn)
             const char *l2[2] = {"CALIBRATE", "FPGA UPDATE"};
             const int c2[2] = {S_CAL, S_FPGA};
             rowFill(x0, x1, FP_R0 + 48, ih, gap, 2, l2, c2);
+            const char *l3[1] = {"FRONT END..."};
+            const int c3[1] = {S_FE_PG};
+            rowFill(x0, x1, FP_R0 + 96, ih, gap, 1, l3, c3);
         }
         Item &it = items[nitems++];
         it.x = pop_x + 12; it.y = FP_BOTTOM; it.w = 100; it.h = 40;
@@ -1043,6 +1054,45 @@ static void openPopup(Popup p, int btn)
         add(x0, FP_R0, 92, rs.audio ? "STOP" : "REC", R_AUDIO);
         add(x0, FP_R0 + 80, 92, rs.iq ? "STOP" : "REC", R_IQ);
         add(pop_x + 12, FP_BOTTOM, 100, "BACK", R_BACK);
+        addClose();
+        dirty |= D_ALL;
+        return;
+    }
+    case P_FE: {
+        pop_x = FP_X; pop_w = FP_W; pop_y = FP_Y; pop_h = FP_H;
+        const int gap = 5, x0 = pop_x + 12 + SET_LABEL_W, x1 = pop_x + pop_w - 12;
+        {
+            const char *l[3] = {"HF PATH", "MW HPF", "HF AMP"};
+            const int c[3] = {E_HF, E_MW, E_HFA};
+            rowFill(x0, x1, FP_R0, FE_IH, gap, 3, l, c);
+        }
+        {
+            const char *l[3] = {"VHF PATH", "FM NOTCH", "LNA1"};
+            const int c[3] = {E_VHF, E_NOTCH, E_LNA1};
+            rowFill(x0, x1, FP_R0 + FE_ROW, FE_IH, gap, 3, l, c);
+        }
+        {
+            const char *l[8] = {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"};
+            const int c[8] = {E_BANK, E_BANK + 1, E_BANK + 2, E_BANK + 3, E_BANK + 4, E_BANK + 5, E_BANK + 6, E_BANK + 7};
+            rowFill(x0, x1, FP_R0 + 2 * FE_ROW, FE_IH, gap, 8, l, c);
+        }
+        {
+            char v[16];
+            snprintf(v, sizeof(v), "%.1f dB", frontend::applied().att * 0.5f);
+            const char *l[5] = {"-1", "-0.5", v, "+0.5", "+1"};
+            const int c[5] = {E_ATT, E_ATT + 1, E_ATT0, E_ATT + 2, E_ATT + 3};
+            const int w[5] = {2, 2, 3, 2, 2};
+            rowFill(x0, x1, FP_R0 + 3 * FE_ROW, FE_IH, gap, 5, l, c, w);
+        }
+        {
+            const char *l[2] = {"AUTO", "MANUAL"};
+            const int c[2] = {E_AUTO, E_MAN};
+            rowFill(x1 - 200, x1, FP_BOTTOM, 40, gap, 2, l, c);
+        }
+        Item &it = items[nitems++];
+        it.x = pop_x + 12; it.y = FP_BOTTOM; it.w = 100; it.h = 40;
+        strcpy(it.label, "BACK");
+        it.extra = E_BACK;
         addClose();
         dirty |= D_ALL;
         return;
@@ -1270,7 +1320,7 @@ static void goBack()
     switch (pop) {
     case P_SETUP: closePopup(); break;
     case P_REC:   if (rec_from_hdr) closePopup(); else openPopup(P_SETUP, -1); break;
-    case P_CAL: case P_TEST: case P_FPGA: openPopup(P_TOOLS, -1); break;
+    case P_CAL: case P_TEST: case P_FPGA: case P_FE: openPopup(P_TOOLS, -1); break;
     case P_WIFI:  openPopup(P_NET, -1); break;
     default:      openPopup(P_SETUP, -1); break;
     }
@@ -1370,6 +1420,8 @@ static void popupSelect(int i)
             openPopup(P_REC, -1);
         } else if (code == S_TEST) {
             openPopup(P_TEST, -1);
+        } else if (code == S_FE_PG) {
+            openPopup(P_FE, -1);
         } else if (code == S_FPGA) {
             fpga_sure = false;
             openPopup(P_FPGA, -1);
@@ -1472,6 +1524,38 @@ static void popupSelect(int i)
             else { fpga_sure = false; fpgaupd::start(); }
             openPopup(P_FPGA, -1);
         }
+        return;
+    }
+    case P_FE: {
+        dirty |= D_AREA;
+        int c = items[i].extra;
+        if (c == E_BACK) { goBack(); return; }
+        if (c == E_AUTO) { frontend::setManual(false); return; }
+        if (c == E_MAN) {
+            // MANUAL starts from what AUTO has set now
+            if (!frontend::manual()) frontend::setManualState(frontend::autoState(st.freq));
+            frontend::setManual(true);
+            return;
+        }
+        if (!frontend::manual()) return;   // AUTO: the buttons only show the state
+        frontend::State m = frontend::manualState();
+        using namespace frontend;
+        switch (c) {
+        case E_HF:    m.relays &= ~R_VHF; break;
+        case E_VHF:   m.relays |= R_VHF; break;
+        case E_MW:    m.relays ^= R_MW; break;
+        case E_HFA:   m.relays ^= R_HFA; break;
+        case E_NOTCH: m.relays ^= R_NOTCH; break;
+        case E_LNA1:  m.relays ^= R_LNA1; break;
+        case E_ATT0:  m.att = 0; break;
+        default:
+            if (c >= E_BANK && c < E_BANK + 8) m.relays ^= BANK[c - E_BANK];
+            if (c >= E_ATT && c < E_ATT + 4) {
+                static const int8_t d[4] = {-2, -1, 1, 2};
+                m.att = (uint8_t)std::max(0, std::min(63, m.att + d[c - E_ATT]));
+            }
+        }
+        setManualState(m);
         return;
     }
     case P_TEST: {
@@ -1813,6 +1897,24 @@ static void drawPopup()
                 continue;
             }
         }
+        if (pop == P_FE && it.extra != X_CLOSE && it.extra != E_BACK) {
+            using namespace frontend;
+            int c = it.extra;
+            bool man = manual();
+            State a = man ? manualState() : applied();
+            bool vhf = a.relays & R_VHF;
+            on = c == E_HF ? !vhf : c == E_VHF ? vhf : c == E_MW ? (a.relays & R_MW) : c == E_HFA ? (a.relays & R_HFA)
+               : c == E_NOTCH ? (a.relays & R_NOTCH) : c == E_LNA1 ? (a.relays & R_LNA1)
+               : c >= E_BANK && c < E_BANK + 8 ? (a.relays & BANK[c - E_BANK])
+               : c == E_AUTO ? !man : c == E_MAN ? man : false;
+            if (c == E_ATT0) snprintf(items[i].label, sizeof(items[i].label), "%.1f dB", a.att * 0.5f);
+            if (!man && c != E_AUTO && c != E_MAN) {
+                // AUTO: the state, the buttons do nothing
+                roundRect(it.x, it.y, it.w, it.h, 0, on ? C_ACC_DK : C_ITEM);
+                textIn(F_MED, it.x, it.y, it.w, it.h, it.label, on ? C_TEXT : C_FAINT);
+                continue;
+            }
+        }
         if (pop == P_FPGA && fpgaupd::busy() && it.extra != X_CLOSE) {
             roundRect(it.x, it.y, it.w, it.h, 0, C_ITEM);
             textIn(F_MED, it.x, it.y, it.w, it.h, it.label, C_FAINT);
@@ -1891,6 +1993,7 @@ static void drawPopup()
             } else {
                 text(F_SMALL, pop_x + 14, FP_R0 + 24, "TEST", C_DIM);
                 text(F_SMALL, pop_x + 14, FP_R0 + 48 + 24, "SETUP", C_DIM);
+                text(F_SMALL, pop_x + 14, FP_R0 + 96 + 24, "DEBUG", C_DIM);
             }
         }
     }
@@ -2046,6 +2149,20 @@ static void drawPopup()
     }
     if (pop == P_TEST) drawSelfTest();
     if (pop == P_FPGA) drawFpgaUpdate();
+    if (pop == P_FE) {
+        static const char *cap[4] = {"HF", "VHF", "BANK", "ATT"};
+        for (int r = 0; r < 4; r++) text(F_SMALL, pop_x + 14, FP_R0 + r * FE_ROW + 22, cap[r], C_DIM);
+        // what the board took: relay register (port 0, port 1), the attenuator, answers
+        char s[48];
+        frontend::State a = frontend::applied();
+        int xs = pop_x + 124, y = FP_BOTTOM + 16;
+        if (frontend::present(0)) snprintf(s, sizeof(s), "0x20: %02X %02X", a.relays & 0xFF, a.relays >> 8);
+        else snprintf(s, sizeof(s), "0x20: no answer");
+        text(F_SMALL, xs, y, s, frontend::present(0) ? C_TEXT : C_AMBER);
+        if (frontend::present(1)) snprintf(s, sizeof(s), "0x21: att %u", a.att);
+        else snprintf(s, sizeof(s), "0x21: no answer");
+        text(F_SMALL, xs, y + 18, s, frontend::present(1) ? C_TEXT : C_AMBER);
+    }
     if (pop == P_WIFI && wifi_scanning) textIn(F_MED, pop_x, FP_R0 + 40, pop_w, 36, "looking for networks...", C_DIM);
     if (pop == P_TEXT) {
         int bx = pop_x + 12, by = pop_y + 24, bw = pop_w - 24;
@@ -2349,6 +2466,7 @@ static void drawArea()
         else if (fs.overrange)     pill(x, SPEC_Y + 4, "ADC OVL", C_RED, C_BG, &x);
         else if (fs.overflow)      pill(x, SPEC_Y + 4, "OVF", C_AMBER, C_BG, &x);
         if (st.test_tone)          pill(x, SPEC_Y + 4, "TEST", C_ACC, C_BG, &x);
+        if (frontend::manual())    pill(x, SPEC_Y + 4, "FE MAN", C_AMBER, C_BG, &x);
         // the FT8 decoder runs in the background without UTC: it is still finding the slot timing
         if (ft8::active() && !ft8_view && !ft8::stats().phase_ok) pill(x, SPEC_Y + 4, "FT8 SYNC", C_AMBER, C_BG, &x);
         if (tune_lock) pill(x, SPEC_Y + 4, "LOCK", C_AMBER, C_BG, &x);
@@ -3606,6 +3724,10 @@ void loop()
     // spectra at a steady 30 per second: the waterfall speed and the trace smoothing
     // are set per spectrum, so they must not depend on how fast frames can be drawn
     static uint32_t spec_due = 0;
+    if (pop == P_FE && millis() - fe_draw_ms > 250) {
+        fe_draw_ms = millis();     // the state the board took and its answers
+        dirty |= D_AREA;
+    }
     if (pop == P_TEST) {
         // the panorama is hidden: spend the time on the ADC analysis instead
         if ((int32_t)(millis() - test_next_ms) >= 0) {

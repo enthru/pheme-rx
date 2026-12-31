@@ -5,6 +5,7 @@
 #include "usb_mode.h"
 #include "rds.h"
 #include "net.h"
+#include "frontend.h"
 #include <sys/time.h>
 
 #include <Arduino.h>
@@ -518,6 +519,8 @@ static void dspTask(void *)
                     fpga::writeReg(FPGA_REG_CTRL, (FPGA_CTRL_DEFAULT ^ s_ctrl_xor) | CTRL_CLEAR | (last.test_tone ? CTRL_TESTTONE : 0));
             }
         }
+
+        frontend::poll(last.freq);   // RF front-end board relays / attenuator (I2C through the FPGA)
 
         // blanker counters, per second
         {
