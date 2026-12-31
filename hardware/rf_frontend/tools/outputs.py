@@ -196,7 +196,7 @@ def mouser_bom(rows, parts):
     out.sort(key=lambda o: ('URLCFKJ'.find(refkey(o[7].split()[0])[0][0]) if refkey(o[7].split()[0])[0][0] in 'URLCFKJ' else 9,
                             refkey(o[7].split()[0])))
     write(os.path.join(FAB, 'bom_mouser.csv'),
-          ['Mfr Part Number', 'Manufacturer', 'Quantity', 'Needed', 'Value', 'Package', 'Description', 'Refs'], out)
+          ['Mfr. Part Number', 'Manufacturer', 'Quantity', 'Needed', 'Value', 'Package', 'Description', 'Refs'], out)
 
 def lc_hint(r):
     # filter capacitors below 10 pF come in 0.1 pF steps (e.g. Murata GJM15, Johanson 0402): tight tolerance
