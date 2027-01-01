@@ -8,7 +8,7 @@
 
 > This project was thrown together quickly, purely for fun, from modules that were already at hand, and its code was written with heavy use of LLMs. So no complaints about the circuit design or the code quality, please: they are what they are. For the best reception the receiver really needs an analog front end: band-pass filters per band and an LNA, as well as good shielding of some modules and components. The quality of the digital lines from the ADC to the FPGA and of the clock line matters a lot.
 
-A direct-sampling receiver for 0.01–30 MHz, and with a band-pass filter higher, in the upper Nyquist zones (up to 160 MHz: 6 m, FM broadcast, 2 m). AM, SAM, LSB, USB, CW, NFM, WFM with RDS and an FT8 decoder, a panorama up to 480 kHz wide with waterfall, recording to microSD, USB sound card and CAT.
+A direct-sampling receiver for 0.01–30 MHz, and with a band-pass filter higher, in the upper Nyquist zones (up to 275 MHz: 6 m, FM broadcast, air band, 2 m, SATCOM). AM, SAM, LSB, USB, CW, NFM, WFM with RDS and an FT8 decoder, a panorama up to 480 kHz wide with waterfall, recording to microSD, USB sound card and CAT.
 
 ```
 antenna ─► 30 MHz LPF ─► AD9226 (12 bit, 61.44 MS/s, external oscillator)

@@ -12,13 +12,16 @@
 //   read clocks:     cmd = 0x30, 8 dummy clocks, then 48 bits in quad mode:
 //                    {27 MHz cycle counter[23:0], ADC clock cycle counter[23:0]}
 //   read blanker:    cmd = 0x31, same: {impulses[23:0], blanked samples[23:0]}
+//   read ADC level:  cmd = 0x32, same: {0x5A, window seq[7:0], peak |code|[11:0],
+//                    samples near full scale[19:0]} of the last 68 ms window
 //   read raw ADC:    cmd = 0x22, 8 dummy clocks, then N x 48 bits in quad mode:
 //                    4 raw 12-bit ADC codes per word, oldest first (debug capture)
 //
 // Quad read data: IO3..IO0 carry one nibble per clock, MSB nibble first, which
 // is how the ESP32 SPI master assembles bytes in SPI_TRANS_MODE_QIO.
 // One panorama word = {I[23:0], Q[23:0]} = 6 bytes, big-endian; a channel word 12.
-// Status word (version 7): A5 07 {4'h0, panorama level[11:0]} flags {channel level, max 255}
+// Status word (version 8): A5 08 {i2c[2:0], 1'b0, panorama level[11:0]} flags {channel level, max 255}
+// i2c: [2] busy [1] NACK [0] command FIFO overflow (I2C master of the RF front-end board)
 //
 // The slave drives IO[3:0] only from the middle of the dummy phase until CS
 // rises, so there is no contention with the master's command phase.
@@ -39,8 +42,10 @@ module spi_quad_slave (
     output wire        raw_ren,
     input  wire [47:0] raw_data,
     input  wire [7:0]  status_flags,
+    input  wire [2:0]  i2c_flags,       // sck domain
     input  wire [47:0] clocks_word,     // sck domain
     input  wire [47:0] nb_word,         // sck domain
+    input  wire [47:0] level_word,      // sck domain
 
     // register writes (sck domain; wr_toggle flips once per write)
     output reg  [6:0]  wr_addr   = 0,
@@ -53,7 +58,8 @@ module spi_quad_slave (
     localparam CMD_RAW    = 8'h22;
     localparam CMD_CLOCKS = 8'h30;
     localparam CMD_NB     = 8'h31;
-    localparam VERSION    = 8'h07;
+    localparam CMD_LEVEL  = 8'h32;
+    localparam VERSION    = 8'h08;
     localparam ADDR_BURST = 7'h07;
 
     // ---------------- rising edge: receive ----------------
@@ -87,7 +93,7 @@ module spi_quad_slave (
     wire is_stream = (cmd == CMD_STREAM);
     wire is_chan   = (cmd == CMD_CHAN);
     wire is_raw    = (cmd == CMD_RAW);
-    wire is_read   = is_stream || is_chan || is_raw || (cmd == CMD_STATUS) || (cmd == CMD_CLOCKS) || (cmd == CMD_NB);
+    wire is_read   = is_stream || is_chan || is_raw || (cmd == CMD_STATUS) || (cmd == CMD_CLOCKS) || (cmd == CMD_NB) || (cmd == CMD_LEVEL);
 
     reg        oe  = 0;
     reg [4:0]  nib = 0;
@@ -110,10 +116,10 @@ module spi_quad_slave (
 
     wire [7:0]  ch_lvl8 = (ch_level > 12'd255) ? 8'd255 : ch_level[7:0];
     wire [11:0] pan_lvl12 = fifo_level[12] ? 12'hFFF : fifo_level[11:0];   // a full 4096 reads as 4095
-    wire [47:0] status_word = {8'hA5, VERSION, 4'h0, pan_lvl12, status_flags, ch_lvl8};
+    wire [47:0] status_word = {8'hA5, VERSION, i2c_flags, 1'b0, pan_lvl12, status_flags, ch_lvl8};
 
     always @(negedge sck) begin
-        if (load) tx <= is_chan ? ch_data : {is_stream ? fifo_data : is_raw ? raw_data : cmd == CMD_CLOCKS ? clocks_word : cmd == CMD_NB ? nb_word : status_word, 48'h0};
+        if (load) tx <= is_chan ? ch_data : {is_stream ? fifo_data : is_raw ? raw_data : cmd == CMD_CLOCKS ? clocks_word : cmd == CMD_NB ? nb_word : cmd == CMD_LEVEL ? level_word : status_word, 48'h0};
         else      tx <= {tx[91:0], 4'h0};
     end
 

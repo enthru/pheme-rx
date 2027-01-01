@@ -122,6 +122,17 @@ static void quadRead(uint8_t cmd, size_t bytes)
     spi_device_transmit(s_dev, &t.base);
 }
 
+void i2cWrite(const uint8_t *bytes, int n)
+{
+    // words: [31] START [30] STOP [25:24] bytes - 1, then up to 3 bytes
+    for (int i = 0; i < n; i += 3) {
+        int k = n - i < 3 ? n - i : 3;
+        uint32_t w = (i == 0 ? 1u << 31 : 0) | (i + k == n ? 1u << 30 : 0) | (uint32_t)(k - 1) << 24;
+        for (int j = 0; j < k; j++) w |= (uint32_t)bytes[i + j] << (16 - 8 * j);
+        writeReg(FPGA_REG_I2C, w);
+    }
+}
+
 bool readStatus(FpgaStatus &st)
 {
     quadRead(0x10, 6);
@@ -138,7 +149,10 @@ bool readStatus(FpgaStatus &st)
     st.overflow = f & 0x44;
     st.overrange = f & 0x08;
     st.test_tone = f & 0x20;
-    return st.valid && b[1] == FPGA_VERSION && !(b[2] & 0xF0) && !(f & 0x80);
+    st.i2c_busy = b[2] & 0x80;
+    st.i2c_nack = b[2] & 0x40;
+    st.i2c_overflow = b[2] & 0x20;
+    return st.valid && b[1] == FPGA_VERSION && !(b[2] & 0x10) && !(f & 0x80);
 }
 
 bool dataReady()
@@ -300,6 +314,17 @@ bool readBlanker(uint32_t &impulses, uint32_t &samples)
     impulses = ((uint32_t)b[0] << 16) | (b[1] << 8) | b[2];
     samples = ((uint32_t)b[3] << 16) | (b[4] << 8) | b[5];
     return true;
+}
+
+bool readLevel(AdcLevel &l)
+{
+    quadRead(0x32, 6);
+    const uint8_t *b = s_rxbuf;
+    if (b[0] != 0x5A) return false;
+    l.seq = b[1];
+    l.peak = ((uint16_t)b[2] << 4) | (b[3] >> 4);
+    l.clip = ((uint32_t)(b[3] & 15) << 16) | ((uint32_t)b[4] << 8) | b[5];
+    return l.peak <= 2048;
 }
 
 void readRaw(uint16_t *codes)

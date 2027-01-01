@@ -23,7 +23,7 @@ module tb_sdr;
     assign spi_io = io_en ? io_drv : 4'bzzzz;
     pullup(spi_io[0]); pullup(spi_io[1]); pullup(spi_io[2]); pullup(spi_io[3]);
 
-    sdr_top dut (
+    sdr_top #(.LVL_BITS(14)) dut (
         .clk27(clk27), .clk_ext(adc_clk), .pa_en(), .adc_d(adc_d), .adc_otr(adc_otr),
         .spi_sck(sck), .spi_cs_n(cs_n), .spi_io(spi_io), .drdy(drdy), .led_n(led_n),
         .flash_clk(), .flash_cs_n(), .flash_mosi(), .flash_miso(1'b1)
@@ -172,6 +172,21 @@ module tb_sdr;
         $display("blanker: %0d impulses, %0d samples", word[47:24], word[23:0]);
         read_words(8'h10, 1, 0);
         $display("status after: %h  level=%0d flags=%b", word, word[27:16], word[15:8]);
+        // ADC level: 2^14-sample windows here; two windows later, peak and clip count
+        // (impulses come once per ms: look at windows until one holds an impulse)
+        read_words(8'h32, 1, 0);
+        #700000000;
+        read_words(8'h32, 1, 0);
+        for (blk = 0; blk < 8 && imp_en != 0 && word[31:20] < 1800; blk = blk + 1) begin
+            #270000000;
+            read_words(8'h32, 1, 0);
+        end
+        $display("level: magic %h seq %0d peak %0d clip %0d", word[47:40], word[39:32], word[31:20], word[19:0]);
+        if (word[47:40] !== 8'h5A) $display("level: FAIL magic");
+        else if (imp_en != 0 && (word[31:20] < 1815 || word[31:20] > 1825)) $display("level: FAIL impulse peak");   // AMP + 1800
+        else if (imp_en == 0 && AMP > 2047 && (word[31:20] < 2047 || word[19:0] < 1000)) $display("level: FAIL clip");
+        else if (imp_en == 0 && AMP <= 2047 && (word[31:20] < AMP - 3 || word[31:20] > AMP + 3 || word[19:0] != 0)) $display("level: FAIL peak");
+        else $display("levels: OK");
         $fclose(fd);
         $finish;
     end

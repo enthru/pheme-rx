@@ -63,12 +63,12 @@
 <circle cx="1078" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
 <text x="1078" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">71</text>
 <text x="1082" y="316" font-size="13" fill="#2b8a3e" font-weight="bold" transform="rotate(-60 1082 316)">IO3 → GPIO16</text>
-<circle cx="1122" cy="352" r="11" fill="#495057" stroke="#000"/>
-<text x="1122" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">53</text>
-<text x="1126" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 1126 316)">—</text>
-<circle cx="1166" cy="352" r="11" fill="#495057" stroke="#000"/>
-<text x="1166" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#adb5bd">52</text>
-<text x="1170" y="316" font-size="13" fill="#868e96" font-weight="normal" transform="rotate(-60 1170 316)">—</text>
+<circle cx="1122" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="1122" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">53</text>
+<text x="1126" y="316" font-size="13" fill="#0c8599" font-weight="bold" transform="rotate(-60 1126 316)">SDA → фронтенд</text>
+<circle cx="1166" cy="352" r="11" fill="#ffd43b" stroke="#000"/>
+<text x="1166" y="386" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">52</text>
+<text x="1170" y="316" font-size="13" fill="#0c8599" font-weight="bold" transform="rotate(-60 1170 316)">SCL → фронтенд</text>
 <circle cx="330" cy="558" r="11" fill="#ffd43b" stroke="#000"/>
 <text x="330" y="536" font-size="13" font-weight="bold" text-anchor="middle" fill="#fff">73</text>
 <text x="334" y="596" font-size="13" fill="#1c7ed6" font-weight="bold" transform="rotate(60 334 596)">D11 MSB · BIT1</text>
@@ -137,7 +137,8 @@
 <rect x="507.0" y="840" width="26" height="6" fill="#f08c00"/><text x="539.0" y="848" font-size="13" fill="#212529">OTR АЦП</text>
 <rect x="616.0" y="840" width="26" height="6" fill="#2b8a3e"/><text x="648.0" y="848" font-size="13" fill="#212529">quad SPI</text>
 <rect x="732.0" y="840" width="26" height="6" fill="#ae3ec9"/><text x="764.0" y="848" font-size="13" fill="#212529">DRDY</text>
-<rect x="820.0" y="840" width="26" height="6" fill="#a61e4d"/><text x="852.0" y="848" font-size="13" fill="#212529">питание</text>
-<rect x="929.0" y="840" width="26" height="6" fill="#343a40"/><text x="961.0" y="848" font-size="13" fill="#212529">земля</text>
+<rect x="820.0" y="840" width="26" height="6" fill="#0c8599"/><text x="852.0" y="848" font-size="13" fill="#212529">I2C платы фронтенда</text>
+<rect x="1013.0" y="840" width="26" height="6" fill="#a61e4d"/><text x="1045.0" y="848" font-size="13" fill="#212529">питание</text>
+<rect x="1122.0" y="840" width="26" height="6" fill="#343a40"/><text x="1154.0" y="848" font-size="13" fill="#212529">земля</text>
 <text x="30" y="878" font-size="13" fill="#495057">(!) У этого модуля AD9226 D4 выведен на пад BIT9, D3 — на BIT8: подключать по сигналу. Пины 80 и 85 — линии слота SD, карту не вставлять.</text>
 </svg>

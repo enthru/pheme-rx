@@ -71,9 +71,9 @@
 #define FPGA_BLOCK      256            // panorama I/Q pairs per SPI read
 #define FPGA_CH_BLOCK   64             // channel I/Q pairs per SPI read (= FPGA DRDY_LEVEL)
 #define AUDIO_FS        48000          // receive channel from the FPGA: ADC_FS / 1280
-#define FPGA_VERSION    0x07
+#define FPGA_VERSION    0x08
 #define FREQ_MIN        10000.0        // tuning range, Hz: above 30.72 MHz the higher Nyquist
-#define FREQ_MAX        160000000.0    // zones (needs a band-pass filter for the zone instead of the LPF)
+#define FREQ_MAX        275000000.0    // zones (needs a band-pass filter for the zone instead of the LPF: RF front-end board)
 
 // ---- S-meter calibration: dBm at the antenna = channel power in dBFS + this ----
 // 0 dBFS (ADC full-scale sine, 2 Vpp = +10 dBm) shows up as about -7 dBFS in a
@@ -92,6 +92,7 @@
 #define FPGA_REG_NB     0x08           // wideband impulse blanker: threshold, hold
 #define FPGA_REG_RAW    0x09           // debug: capture 4096 raw ADC codes (read with cmd 0x22)
 #define FPGA_REG_CH_MODE 0x0A          // [0] WFM: channel at 240 kS/s, demodulated in the FPGA
+#define FPGA_REG_I2C    0x0B           // I2C master command word (RF front-end board), see fpga/src/i2c_master.v
 #define FPGA_REG_FLASH  0x7F           // FPGA_FLASH_MAGIC: link -> configuration flash; anything else: back
 #define FPGA_FLASH_MAGIC 0x464C5348u   // "FLSH"
 #define FPGA_FLASH_HZ   2000000        // SPI clock through the flash bridge

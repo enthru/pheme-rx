@@ -53,6 +53,12 @@ IO_PORT "drdy"      IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
 IO_LOC  "adc_otr"   80;          // AD9226 OTR (SD slot D2 line, keep the slot empty)
 IO_PORT "adc_otr"   IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
 
+// ---- I2C to the RF front-end board (open drain; 4.7k pull-ups on that board) ----
+IO_LOC  "i2c_scl" 52;
+IO_PORT "i2c_scl" IO_TYPE=LVCMOS33 PULL_MODE=UP OPEN_DRAIN=ON;
+IO_LOC  "i2c_sda" 53;
+IO_PORT "i2c_sda" IO_TYPE=LVCMOS33 PULL_MODE=UP OPEN_DRAIN=ON;
+
 // ---- onboard LEDs (active low) ----
 IO_LOC  "led_n[0]" 15;
 IO_LOC  "led_n[1]" 17;

@@ -11,7 +11,7 @@ LOADER   ?= openFPGALoader
 DEVICE   = GW2AR-LV18QN88C8/I7
 FAMILY   = GW2A-18C
 TOP      = sdr_top
-SRC      = src/sdr_top.v src/ddc.v src/cic_decim.v src/cic_decim_var.v src/cfir_dec2.v src/ch_fir.v src/fm_demod.v src/nb_wide.v src/sine_rom.v src/async_fifo.v src/spi_quad_slave.v
+SRC      = src/sdr_top.v src/ddc.v src/cic_decim.v src/cic_decim_var.v src/cfir_dec2.v src/ch_fir.v src/fm_demod.v src/nb_wide.v src/sine_rom.v src/async_fifo.v src/spi_quad_slave.v src/i2c_master.v
 BUILD    = build
 
 all: $(BUILD)/$(TOP).fs

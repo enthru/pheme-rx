@@ -3,7 +3,7 @@
 //   - switched on: a JEDEC ID read (0x9F) reaches the flash model and its answer
 //     comes back on IO1; a command that is also a slave read (0x20 = sector erase)
 //     does not make the slave drive the bus; ordinary register writes are ignored
-//   - switched off: the status word reads again (version 7)
+//   - switched off: the status word reads again (version 8)
 `timescale 1ps/1ps
 module tb_flash;
     reg clk27 = 0;
@@ -93,7 +93,7 @@ module tb_flash;
     initial begin
         #1000000;
         read_status;
-        if (st[47:40] !== 8'hA5 || st[39:32] !== 8'h07) begin $display("FAIL status before: %h", st); errors = errors + 1; end
+        if (st[47:40] !== 8'hA5 || st[39:32] !== 8'h08) begin $display("FAIL status before: %h", st); errors = errors + 1; end
         flash_cmd(8'h9F, 24);
         write_reg(7'h7F, 32'h12345678);              // wrong magic: stays off
         flash_cmd(8'h9F, 24);
@@ -112,7 +112,7 @@ module tb_flash;
         write_reg(7'h7F, 32'h0);
         fsel = 0;
         read_status;
-        if (st[47:40] !== 8'hA5 || st[39:32] !== 8'h07) begin $display("FAIL status after: %h", st); errors = errors + 1; end
+        if (st[47:40] !== 8'hA5 || st[39:32] !== 8'h08) begin $display("FAIL status after: %h", st); errors = errors + 1; end
         if (fsel != 0) begin $display("FAIL flash selected after switching off"); errors = errors + 1; end
         write_reg(7'h05, 32'h3);
         if (dut.zoom !== 3'd3) begin $display("FAIL register write after switching off"); errors = errors + 1; end

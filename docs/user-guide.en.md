@@ -22,12 +22,12 @@ At power-up the logo shows for 3 seconds. The line under it: the FPGA link (`FPG
   * `OVF` — the ESP32 cannot keep up with the data;
   * `TEST` — the test generator is on.
 
-  On the right, when the width is not 240 kHz: the width, e.g. `60 kHz`. Above the panorama in SAM: `LOCK ±N Hz` or `NO LOCK`; while the notch works, `NOTCH n`; while the squelch is closed, `SQL`; while the FT8 decoder runs in the background without UTC and is still finding the slot timing, `FT8 SYNC`.
+  On the right, when the width is not 240 kHz: the width, e.g. `60 kHz`. Above the panorama in SAM: `LOCK ±N Hz` or `NO LOCK`; while the notch works, `NOTCH n`; while the squelch is closed, `SQL`; while the FT8 decoder runs in the background without UTC and is still finding the slot timing, `FT8 SYNC`. With the RF front-end board (10): `FE MAN` in manual mode, and in AUTO `ATT n` (the attenuator is not at 0 dB), `HF AMP` (the HF amplifier is on, on HF), `LNA OFF` (LNA1 is off, on VHF).
 * **Buttons** at the bottom show their current value: BAND, MODE, FILTER, AGC (the bar shows how much gain the AGC is using), STEP, ◀ ▶, VOL. The set and order of the buttons are chosen in SETTINGS → BUTTONS (4.4).
 
 ### 1.1 Tuning
 
-* **Range** 0.01–160 MHz. Above 30.72 MHz reception uses the higher Nyquist zones, which needs a band-pass filter for that segment instead of the 30 MHz LPF ([Analog front end](quickstart.en.md#analog-front-end)). Around 61.44, 92.16, 122.88 and 153.6 MHz (±150 kHz) there is no reception: the zone boundaries are there.
+* **Range** 0.01–275 MHz. Above 30.72 MHz reception uses the higher Nyquist zones, which needs a band-pass filter for that segment instead of the 30 MHz LPF ([Analog front end](quickstart.en.md#analog-front-end)). Around 61.44, 92.16, 122.88, 153.6, 184.32, 215.04 and 245.76 MHz (±150 kHz) there is no reception: the zone boundaries are there.
 * **Tap the panorama** to tune to a signal. In AM and SAM the frequency is rounded to 1 kHz, in WFM to 10 kHz.
 * **Drag on the panorama** for free tuning: the marker follows your finger. Past ±96 kHz from the centre the marker stops at the screen edge and the panorama itself scrolls, with the waterfall shifting along.
 * **Hold the panorama** (0.7 s) for the WATERFALL pop-up with the waterfall levels (see [4.2](#42-panorama-panorama)).
@@ -123,7 +123,7 @@ The decoder runs on the ESP32-S3 itself. Volume, bandwidth and AGC do not affect
 |---|---|---|
 | ![](img/ui-setup.png) | ![](img/ui-tools.png) | ![](img/ui-usb.png) |
 
-The ≡ icon in the header or a tap on the S-meter opens **SETTINGS**. The menu takes the whole screen. At the top of the main page is the quick setting SPAN, which acts at once. Under the divider are the buttons that open pages of their own. ✕ in the corner and BACK go one level up: from a section page to SETTINGS, from CALIBRATE, SELF TEST and FPGA UPDATE to TOOLS. ✕ on SETTINGS itself closes the menu.
+The ≡ icon in the header or a tap on the S-meter opens **SETTINGS**. The menu takes the whole screen. At the top of the main page is the quick setting SPAN, which acts at once. Under the divider are the buttons that open pages of their own. ✕ in the corner and BACK go one level up: from a section page to SETTINGS, from CALIBRATE, SELF TEST, FPGA UPDATE and FRONT END to TOOLS, from FE FILTERS to FRONT END. ✕ on SETTINGS itself closes the menu.
 
 * **SPAN**: the panorama width; a tap on the button opens the list 480 / 240 / 120 / 60 / 30 kHz, 240 by default. At 480 kHz one screen pixel is 1 kHz, so narrow signals (CW, FT8) are harder to see. A width change puts the panorama centre on the tuned frequency.
 * **PANORAMA...**: waterfall and spectrum (4.2).
@@ -132,7 +132,7 @@ The ≡ icon in the header or a tap on the S-meter opens **SETTINGS**. The menu 
 * **RECORD...**: recording to the card (6).
 * **WI-FI...**: network and time (4.1).
 * **USB...**: OFF / AUDIO+CAT / I/Q+CAT / DISK, working with a computer (7). Changing it reboots the board. Under the buttons: the USB state.
-* **TOOLS...**: TONE (the FPGA test generator: a tone 30 kHz above the panorama centre), SELF TEST (8), CALIBRATE (5), FPGA UPDATE (9).
+* **TOOLS...**: TONE (the FPGA test generator: a tone 30 kHz above the panorama centre), SELF TEST (8), CALIBRATE (5), FPGA UPDATE (9), FRONT END (10).
 * At the bottom: Wi-Fi state, UTC time and battery.
 
 ### 4.1 Wi-Fi
@@ -196,6 +196,10 @@ Buttons outside the default set:
 * **LEVELS** (WF LEVEL on the button): the waterfall levels pop-up (4.2).
 * **SHOT**: a screenshot to the card, like the BOOT button.
 * **LOCK**: tuning lock: taps and drags on the panorama, digit swipes, ◀ ▶ and the encoder leave the frequency alone; a `LOCK` pill above the panorama. BAND, memory channels, the frequency keypad and the scanner still work.
+* **ATT**: the attenuator window of the RF front-end board (10): **AUTO** (automatic gain, below), quick values 0, 6, 12, 20, 31.5 dB and a slider in 0.5 dB steps; the encoder changes it too. The button shows the attenuation in dB, captioned `ATT A` under AUTO.
+* **HF AMP**, **LNA**: the HF amplifier and VHF LNA1 of the RF front-end board on/off. The button of the path you are not on is faint but still switches. Under AUTO the buttons show what the automatic chose, with an A; a press ends the automatic.
+
+![](img/ui-att.png)
 
 ---
 
@@ -285,6 +289,40 @@ Stop any recording to the card first. The very first time the FPGA is flashed ov
 
 ---
 
-## 10. What is saved
+## 10. RF front-end board (FRONT END)
 
-Frequency, mode, bandwidth, volume, step, band memory and memory channels, the bottom bar buttons and carousel, AGC, NR, NB, AR, notch, squelch, panorama view, waterfall palette, panorama width, brightness, theme, calibration, the Wi-Fi network and the USB mode are saved to flash 3 s after the last change and restored at power-up.
+| AUTO | MANUAL |
+|---|---|
+| ![](img/ui-frontend.png) | ![](img/ui-frontend-manual.png) |
+
+SETTINGS → TOOLS → FRONT END controls the RF front-end board: the path relays, the bank filters and the attenuator. Without the board the receiver works as usual, and the title row reads "no answer".
+
+* **AUTO** is the normal mode: the path and the filter follow the tuned frequency. Below 30.72 MHz: HF through the 30 MHz LPF, above 1.8 MHz also the MW broadcast high-pass. Above: VHF with the FM notch (except at 86–110 MHz) and the bank filter whose band holds the frequency (the bands are set on the FE FILTERS page, below). When two places cover the frequency, the lower number is taken. Outside these bands the bank is off. Three AUTO settings switch both here and with the bottom bar buttons ATT, HF AMP, LNA (4.4): **HF AMP**, the HF amplifier on the HF path (off by default); **LNA1**, LNA1 on the VHF path (on by default); **ATT**, the attenuator (0 dB by default). They are saved. The other buttons only show in AUTO what is on now.
+* **AUTO GAIN** (the AUTO button in the ATT window): the attenuator and the amplifier of the path set themselves from the ADC level. Every 68 ms the FPGA measures the largest ADC code, which is the whole band of the path, not just the station tuned. A peak above −4 dBFS or samples at full scale: the amplifier goes off at once; if that is not enough, the attenuator adds at least 6 dB (10 dB when clipping), aiming at a peak near −12 dBFS. A peak below −26 dBFS for more than 3 s: the attenuation comes out, to the same −12 dBFS, and once it is at zero the amplifier comes on if the peak would still be below −12 dBFS with it. After each step two windows are skipped. HF and VHF keep their own. Any change of ATT, HF AMP or LNA1 by hand ends AUTO GAIN and keeps what it had chosen. The panorama then shows `ATT A n`. AUTO GAIN is saved.
+* The **S-meter** takes the board into account: its gain comes off the reading: LNA2 on VHF, the amplifiers that are on (nominal: HF amplifier 20 dB, LNA1 24 dB, LNA2 20 dB), less the attenuator. So the reading does not jump when they switch. The S-METER correction (5) is calibrated with or without the board: SET S9 takes the present gain into account.
+* **MANUAL** is for measurements (e.g. the response of a path on a VNA): every relay and the attenuator switch separately, starting from what AUTO had set. The bank filters switch independently: two filters that are on sit in series. HF PATH and VHF PATH are the path split relays, MW HPF the 1.8 MHz high-pass, HF AMP the HF amplifier, FM NOTCH the notch, LNA1 the first VHF LNA (the second one comes on with the VHF path). ATT: −1 / −0.5 / +0.5 / +1 dB, a tap on the value sets 0 dB.
+* Manual mode stays after the page is closed, and the panorama then shows **FE MAN**. After a reboot the receiver is in AUTO again.
+* In the title row: what the board took: the relay registers of PCA9555 0x20 (port 0, port 1, hex) and the attenuator code at 0x21 (0.5 dB steps), or "no answer" if a chip did not answer. The board is polled once a second, so it can be plugged in while running.
+* **FILTERS...** opens FE FILTERS.
+
+### FE FILTERS
+
+| Place F4 | Entering an edge |
+|---|---|
+| ![](img/ui-fe-filters.png) | ![](img/ui-fe-filters-keypad.png) |
+
+Which filter sits on each bank place F1…F8 and for which band AUTO switches it in. Needed when a place holds a filter for another band or is left empty.
+
+* **PLACE**: the place F1…F8, its settings below.
+* **FROM**, **TO**: the band edges. A tap opens the keypad: the number, then MHz or kHz. Edges from 30.72 to 400 MHz, FROM below TO; otherwise the value is not stored and the reason shows on the right. The defaults are to the right of the buttons.
+* **SLOT**: FITTED: the filter is there; EMPTY: the place is empty, AUTO never picks it and the bank is off on its frequencies.
+* When the band of the place overlaps the band of another fitted place, the right side says which one AUTO picks (the lower number). A shared edge is no overlap.
+* **DEFAULT F*n*** puts the place back to its defaults, **ALL DEFAULT** all eight, on the second tap (SURE?).
+
+Defaults: F1 50–54, F2 66–74, F3 87.5–108, F4 108–118, F5 118–138, F6 156–162, F7 144–148, F8 243–270 MHz, all FITTED. The settings are kept in flash and saved at once.
+
+---
+
+## 11. What is saved
+
+Frequency, mode, bandwidth, volume, step, band memory and memory channels, the bottom bar buttons and carousel, AGC, NR, NB, AR, notch, squelch, panorama view, waterfall palette, panorama width, brightness, theme, calibration, the attenuator and amplifiers of the RF front-end board, the Wi-Fi network and the USB mode are saved to flash 3 s after the last change and restored at power-up.

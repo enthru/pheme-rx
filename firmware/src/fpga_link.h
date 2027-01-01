@@ -14,6 +14,9 @@ struct FpgaStatus {
     bool     ch_overflow;
     bool     overrange;  // ADC OTR seen since last clear
     bool     test_tone;
+    bool     i2c_busy;   // I2C master: commands queued or the bus active
+    bool     i2c_nack;   // a byte of the current batch was not acknowledged
+    bool     i2c_overflow;
     uint8_t  raw[6];     // raw status bytes, for link diagnostics
 };
 
@@ -53,6 +56,10 @@ bool readClocks(uint32_t &c27, uint32_t &cadc);
 // wrapping): impulses and blanked ADC samples
 void setBlanker(int level);
 bool readBlanker(uint32_t &impulses, uint32_t &samples);
+// ADC level over the last 68 ms window: largest |code| (0..2048), samples within 32
+// codes of full scale, window counter. False with an FPGA that does not measure it.
+struct AdcLevel { uint8_t seq; uint16_t peak; uint32_t clip; };
+bool readLevel(AdcLevel &l);
 // debug: FPGA_RAW_N consecutive raw ADC codes (12 bit, the pins as captured)
 void readRaw(uint16_t *codes);
 // debug: blocks read, timeouts, first 12 raw bytes of the last block
@@ -62,6 +69,10 @@ void debugInfo(uint32_t &blocks, uint32_t &timeouts, uint8_t raw[12]);
 // flash command (1-bit SPI: command, optional 24-bit address, then either up to 256
 // bytes out or up to 256 bytes in), flashClose gives the link back. Nothing else may
 // use the link in between (radio::pauseLink).
+// I2C write transaction (address byte first, at most 96 bytes) queued in the FPGA's
+// I2C master; check status i2c_busy / i2c_nack afterwards. A batch is everything
+// queued while the master was idle: the NACK flag covers the whole batch.
+void i2cWrite(const uint8_t *bytes, int n);
 bool flashOpen();
 bool flashCmd(uint8_t cmd, bool with_addr, uint32_t addr, const uint8_t *tx, size_t ntx, uint8_t *rx, size_t nrx);
 void flashClose();

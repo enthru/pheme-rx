@@ -88,6 +88,46 @@ bool touch::begin(int, int) { return true; }
 bool touch::read(int &, int &) { return false; }
 void fpga::debugInfo(uint32_t &b, uint32_t &t, uint8_t r[12]) { b = t = 0; memset(r, 0, 12); }
 
+// ---------------- simulated RF front-end board ----------------
+#include "frontend.h"
+namespace frontend {
+const uint16_t BANK[8] = {R_F1, R_F2, R_F3, R_F4, R_F5, R_F6, R_F7, R_F8};
+static bool s_man = false;
+static State s_m = {0, 0};
+State autoState(double hz);
+void setManual(bool on) { s_man = on; }
+bool manual() { return s_man; }
+void setManualState(State s) { s_m = s; }
+State manualState() { return s_m; }
+State applied();
+bool present(int) { return true; }
+uint32_t errors() { return 0; }
+void poll(double) {}
+static uint8_t s_att = 0; static bool s_hfa = false, s_lna = true;
+void setAutoAtt(uint8_t a) { s_att = a; }
+uint8_t autoAtt() { return s_att; }
+void setHfAmp(bool on) { s_hfa = on; }
+bool hfAmp() { return s_hfa; }
+void setLna(bool on) { s_lna = on; }
+bool lna() { return s_lna; }
+static bool s_agc = false;
+void setAutoGain(bool on) { s_agc = on; }
+bool autoGain() { return s_agc; }
+void autoGainOff(double) { s_agc = false; }
+bool levelKnown() { return true; }
+float levelPeakDb() { return -12; }
+uint32_t levelClip() { return 0; }
+float gainDb() { return 0; }
+static const Filter DEF[8] = {{50000000, 54000000, true}, {66000000, 74000000, true}, {87500000, 108000000, true},
+    {108000000, 118000000, true}, {118000000, 138000000, true}, {156000000, 162000000, true},
+    {144000000, 148000000, true}, {243000000, 270000000, true}};
+static Filter s_f[8] = {DEF[0], DEF[1], DEF[2], DEF[3], DEF[4], DEF[5], DEF[6], DEF[7]};
+Filter filter(int i) { return s_f[i & 7]; }
+Filter filterDefault(int i) { return DEF[i & 7]; }
+void setFilter(int i, Filter f) { s_f[i & 7] = f; }
+void loadFilters() {}
+}
+
 // ---------------- simulated radio ----------------
 static RadioSettings S;
 static bool g_link = true, g_ovl = false;
@@ -390,6 +430,20 @@ int main()
     cmd("T380,30"); run(6); cmd("T183,171"); run(6); save("out/net.ppm"); cmd("T160,69"); run(6);
     cmd("T60,240"); run(6); cmd("T296,171"); run(6); save("out/usb.ppm");
     cmd("T60,240"); run(6); cmd("T409,171"); run(6); save("out/tools.ppm");
+    // FRONT END page: AUTO, then MANUAL with F3 and 1.5 dB
+    cmd("T280,165"); run(6); save("out/frontend.ppm");
+    cmd("T420,240"); run(6); cmd("T235,147"); run(6); cmd("T447,187"); run(6); cmd("T380,187"); run(6); save("out/frontend_manual.ppm");
+    cmd("T190,240"); run(6); save("out/fe_filters.ppm");
+    cmd("T180,67"); run(6); cmd("T230,187"); run(6); save("out/fe_filters_empty.ppm");
+    cmd("T259,67"); run(6); save("out/fe_filters_f4.ppm");
+    cmd("T190,107"); run(6);
+    for (const char *k : {"T40,85", "T106,85", "T240,143", "T330,143"}) { cmd(k); run(4); }   // 1 2 0 .
+    save("out/fe_filters_keypad.ppm");
+    cmd("T86,200"); run(6); save("out/fe_filters_refused.ppm");   // MHz: FROM 120 above TO 118
+    cmd("T190,147"); run(6); for (const char *k : {"T40,85", "T106,85", "T240,143"}) { cmd(k); run(4); }
+    cmd("T86,200"); run(6); save("out/fe_filters_overlap.ppm");   // TO 120: into F5
+    cmd("T60,240"); run(6);
+    cmd("T314,240"); run(6); cmd("T60,240"); run(6);
     cmd("T190,117"); run(6); cmd("T421,149"); run(6); save("out/cal.ppm");
     cmd("T60,240"); run(6);
     cmd("T374,69"); run(30); save("out/selftest.ppm");
@@ -505,12 +559,21 @@ int main()
     // BUTTONS: carousel on, add REC, SQL, MEM, SCAN, NR, LOCK; the bar, scrolled by its right arrow
     {
         cmd("T380,30"); run(6); cmd("T391,125"); run(6); cmd("T373,69"); run(6);
-        for (const char *k : {"T328,141", "T418,141", "T58,171", "T148,171", "T238,171", "T418,201"}) { cmd(k); run(6); }
+        for (const char *k : {"T201,141", "T276,141", "T351,141", "T426,141", "T51,171", "T126,201", "T201,201", "T276,201", "T351,201"}) { cmd(k); run(6); }
         save("out/buttons.ppm");
         cmd("T450,24"); run(6); cmd("T450,24"); run(10); save("out/main_carousel.ppm");
-        cmd("T472,250"); run(10); save("out/main_carousel2.ppm");
+        cmd("T472,250"); run(10); cmd("T472,250"); run(10); save("out/main_carousel2.ppm");
+        cmd("T370,250"); run(6); cmd("T305,250"); run(6); save("out/att.ppm"); cmd("T50,123"); run(6); save("out/att_auto.ppm"); cmd("T450,10"); run(6); save("out/main_att_auto.ppm"); cmd("T305,250"); run(6); cmd("T278,123"); run(6); save("out/att12.ppm"); cmd("T450,10"); run(6); save("out/main_att.ppm");
         cmd("T380,30"); run(6); cmd("T391,125"); run(6); cmd("T184,244"); run(6); cmd("T190,69"); run(6);
         cmd("T450,24"); run(6); cmd("T450,24"); run(10); save("out/main_default.ppm");
     }
     return 0;
 }
+
+frontend::State frontend::autoState(double hz)
+{
+    using namespace frontend;
+    if (hz < 30.72e6) return State{(uint16_t)((hz >= 1.8e6 ? R_MW : 0) | (s_hfa ? R_HFA : 0)), s_att};
+    return State{(uint16_t)(R_VHF | (s_lna ? R_LNA1 : 0) | R_NOTCH), s_att};
+}
+frontend::State frontend::applied() { return s_man ? s_m : autoState(S.freq); }
