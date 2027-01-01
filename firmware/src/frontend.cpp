@@ -3,6 +3,8 @@
 #include "config.h"
 #include <Arduino.h>
 #include <Preferences.h>
+#include <math.h>
+#include <algorithm>
 
 namespace frontend {
 
@@ -66,17 +68,52 @@ bool hfAmp() { return s_user & 1u << 8; }
 void setLna(bool on) { s_user = on ? (s_user | 1u << 9) : (s_user & ~(1u << 9)); }
 bool lna() { return s_user & 1u << 9; }
 
+// AUTO GAIN: per path (0 = HF, 1 = VHF) the attenuator and the amplifier it chose
+static volatile bool s_agc = false;
+static volatile uint8_t s_ag_att[2] = {0, 0};
+static volatile bool s_ag_amp[2] = {false, true};
+void setAutoGain(bool on)
+{
+    if (on && !s_agc) {
+        // starts from the settings
+        s_ag_att[0] = s_ag_att[1] = autoAtt();
+        s_ag_amp[0] = hfAmp();
+        s_ag_amp[1] = lna();
+    }
+    s_agc = on;
+}
+bool autoGain() { return s_agc; }
+void autoGainOff(double hz)
+{
+    if (!s_agc) return;
+    s_agc = false;
+    setAutoAtt(s_ag_att[hz < ADC_FS / 2 ? 0 : 1]);
+    setHfAmp(s_ag_amp[0]);
+    setLna(s_ag_amp[1]);
+}
+
+static volatile bool s_lvl_ok = false;
+static volatile float s_lvl_db = -100;
+static volatile uint32_t s_lvl_clip = 0;
+bool levelKnown() { return s_lvl_ok; }
+float levelPeakDb() { return s_lvl_db; }
+uint32_t levelClip() { return s_lvl_clip; }
+
 State autoState(double hz)
 {
     uint32_t u = s_user;
-    State s = {0, (uint8_t)(u & 63)};
-    if (hz < ADC_FS / 2) {
+    int path = hz < ADC_FS / 2 ? 0 : 1;
+    bool agc = s_agc;
+    uint8_t att = agc ? s_ag_att[path] : (uint8_t)(u & 63);
+    bool amp = agc ? s_ag_amp[path] : (path ? (u & 1u << 9) : (u & 1u << 8));
+    State s = {0, att};
+    if (!path) {
         if (hz >= 1.8e6) s.relays |= R_MW;
-        if (u & 1u << 8) s.relays |= R_HFA;
+        if (amp) s.relays |= R_HFA;
         return s;
     }
     s.relays = R_VHF;
-    if (u & 1u << 9) s.relays |= R_LNA1;
+    if (amp) s.relays |= R_LNA1;
     if (hz < 86.0e6 || hz > 110.0e6) s.relays |= R_NOTCH;
     for (int i = 0; i < 8; i++) {
         Filter f = filter(i);
@@ -101,6 +138,18 @@ State manualState() { uint32_t r = s_req; return {(uint16_t)r, (uint8_t)((r >> 1
 State applied() { uint32_t r = s_applied; return {(uint16_t)r, (uint8_t)((r >> 16) & 63)}; }
 bool present(int chip) { return s_present[chip & 1]; }
 uint32_t errors() { return s_errors; }
+
+float gainDb()
+{
+    State a = applied();
+    float g = 0;
+    if (s_present[0]) {
+        if (a.relays & R_VHF) g += G_LNA2 + ((a.relays & R_LNA1) ? G_LNA1 : 0);
+        else if (a.relays & R_HFA) g += G_HFA;
+    }
+    if (s_present[1]) g -= a.att * 0.5f;
+    return g;
+}
 
 static void writeRelays(uint16_t r)
 {
@@ -134,6 +183,72 @@ static void writeAtt(uint8_t att)
     fpga::i2cWrite(b, n);
 }
 
+// AUTO GAIN: keeps the ADC peak between HIGH and LOW. Too high (or clipping): fast,
+// the amplifier off first, then more attenuation; too low for LOW_HOLD_MS: slow,
+// attenuation out towards TARGET, then the amplifier on if it still leaves room.
+// After a change the next windows are skipped: they may still hold the old setting.
+static const float HIGH_DB = -4, TARGET_DB = -12, LOW_DB = -26;
+static const uint32_t LOW_HOLD_MS = 3000;
+static const int SKIP_WINDOWS = 2;
+
+static void gainControl(double freq, uint32_t now)
+{
+    static uint32_t t_read = 0, low_since = 0;
+    static uint8_t seq = 0;
+    static int skip = 0, last_path = -1;
+    static bool last_agc = false;
+    if (now - t_read < 20) return;            // windows are 68 ms
+    t_read = now;
+    fpga::AdcLevel l;
+    if (!fpga::readLevel(l)) { s_lvl_ok = false; return; }
+    if (s_lvl_ok && l.seq == seq) return;
+    seq = l.seq;
+    float db = 20 * log10f(l.peak > 0 ? l.peak / 2048.0f : 1.0f / 2048);
+    s_lvl_db = db;
+    s_lvl_clip = l.clip;
+    s_lvl_ok = true;
+
+    int path = freq < ADC_FS / 2 ? 0 : 1;
+    bool agc = s_agc && !manual() && s_present[0] && s_present[1];
+    if (!agc || path != last_path || agc != last_agc) {
+        // nothing to do, or a new start: let the windows of the new path come in
+        last_path = path;
+        last_agc = agc;
+        skip = SKIP_WINDOWS;
+        low_since = now;
+        return;
+    }
+    if (skip > 0) { skip--; low_since = now; return; }
+
+    int att = s_ag_att[path];
+    bool amp = s_ag_amp[path];
+    bool changed = false;
+    if (l.clip || db > HIGH_DB) {
+        if (amp) amp = false;
+        else if (att < 63) {
+            float step = l.clip ? 10 : std::max(6.0f, db - TARGET_DB);
+            att = std::min(63, att + (int)ceilf(step * 2));
+        }
+        changed = amp != s_ag_amp[path] || att != s_ag_att[path];
+    } else if (db < LOW_DB) {
+        if (now - low_since >= LOW_HOLD_MS) {
+            float room = TARGET_DB - db;      // dB the level may rise
+            if (att > 0) att = std::max(0, att - (int)floorf(room * 2));
+            else if (!amp && room > (path ? G_LNA1 : G_HFA)) amp = true;
+            changed = amp != s_ag_amp[path] || att != s_ag_att[path];
+            low_since = now;
+        }
+    } else {
+        low_since = now;
+    }
+    if (changed) {
+        s_ag_att[path] = (uint8_t)att;
+        s_ag_amp[path] = amp;
+        skip = SKIP_WINDOWS;
+        low_since = now;
+    }
+}
+
 void poll(double freq)
 {
     enum { IDLE, WAIT_RELAYS, WAIT_ATT };
@@ -142,6 +257,7 @@ void poll(double freq)
     static State sending = {0, 0};
     static bool full = false;
     uint32_t now = millis();
+    gainControl(freq, now);
 
     if (phase == IDLE) {
         uint32_t r = s_req;

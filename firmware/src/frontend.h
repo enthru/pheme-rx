@@ -53,6 +53,24 @@ bool hfAmp();
 void setLna(bool on);            // default on
 bool lna();
 
+// AUTO GAIN (saved by the UI, default off): in AUTO the attenuator and the amplifier of
+// the path follow the ADC peak, each path (HF, VHF) keeps its own; the settings above
+// stay as they were. autoGainOff() ends it and takes what it had set as the settings.
+void setAutoGain(bool on);
+bool autoGain();
+void autoGainOff(double hz);
+
+// the ADC level of the last window (FPGA peak detector; without it nothing is known)
+bool levelKnown();
+float levelPeakDb();             // largest |code|, dBFS
+uint32_t levelClip();            // samples near full scale in the window
+
+// nominal gains of the amplifiers (datasheet, the path around them not counted)
+static const float G_HFA = 20, G_LNA1 = 24, G_LNA2 = 20;
+// what the board adds in front of the ADC as it is set now, over no board: amplifiers
+// minus the attenuator (only the chips that answered); the S-meter takes it off
+float gainDb();
+
 // what AUTO switches in for a frequency: path, notch, LNA1 when on, the fitted bank
 // filter covering it (the lowest place when two cover it; none: no filter); on HF the
 // MW high-pass above 1.8 MHz and the HF amplifier when on; the attenuator as set

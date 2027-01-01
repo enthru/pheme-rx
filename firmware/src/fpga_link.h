@@ -56,6 +56,10 @@ bool readClocks(uint32_t &c27, uint32_t &cadc);
 // wrapping): impulses and blanked ADC samples
 void setBlanker(int level);
 bool readBlanker(uint32_t &impulses, uint32_t &samples);
+// ADC level over the last 68 ms window: largest |code| (0..2048), samples within 32
+// codes of full scale, window counter. False with an FPGA that does not measure it.
+struct AdcLevel { uint8_t seq; uint16_t peak; uint32_t clip; };
+bool readLevel(AdcLevel &l);
 // debug: FPGA_RAW_N consecutive raw ADC codes (12 bit, the pins as captured)
 void readRaw(uint16_t *codes);
 // debug: blocks read, timeouts, first 12 raw bytes of the last block

@@ -41,7 +41,9 @@
 //                   normal. While connected only this register is written, the slave
 //                   never drives the bus, and the flash sees SCK, CS and IO0, its data
 //                   output comes back on IO1 (plain 1-bit SPI, mode 0)
-module sdr_top (
+module sdr_top #(
+    parameter LVL_BITS = 22         // ADC level window: 2^22 samples = 68 ms (shorter in simulation)
+) (
     input  wire        clk27,       // onboard 27 MHz crystal: clock detector, measurement
     input  wire        clk_ext,     // 61.44 MHz from the external oscillator (pin 56)
 
@@ -189,6 +191,38 @@ module sdr_top (
         reg [11:0] v;
         v = ctrl[0] ? adc_rev : adc_raw;
         adc_s <= ctrl[2] ? v : {~v[11], v[10:0]};
+    end
+
+    // ---------------- ADC level (RF gain control on the ESP32) ----------------
+    // Over windows of 2^LVL_BITS samples: the largest |code| (0..2048) and how many
+    // samples came within 32 codes of full scale (clipping, also without the OTR pin);
+    // seq counts the windows
+    reg [LVL_BITS-1:0] lvl_n = 0;
+    reg [11:0] lvl_pk = 0, lvl_pk_out = 0;
+    reg [19:0] lvl_clip = 0, lvl_clip_out = 0;
+    reg [7:0]  lvl_seq = 0;
+    always @(posedge clk) begin : level
+        reg [11:0] mag;
+        mag = adc_s[11] ? (~adc_s + 1'b1) : adc_s;     // -2048 gives 2048 (unsigned)
+        lvl_n <= lvl_n + 1'b1;
+        if (&lvl_n) begin
+            lvl_pk_out   <= (mag > lvl_pk) ? mag : lvl_pk;
+            lvl_clip_out <= lvl_clip + (mag >= 12'd2016 && !(&lvl_clip));
+            lvl_seq      <= lvl_seq + 1'b1;
+            lvl_pk       <= 0;
+            lvl_clip     <= 0;
+        end else begin
+            if (mag > lvl_pk) lvl_pk <= mag;
+            if (mag >= 12'd2016 && !(&lvl_clip)) lvl_clip <= lvl_clip + 1'b1;
+        end
+    end
+    // changes once per window: taken into the SPI domain when two samples agree
+    wire [47:0] lvl_clk = {8'h5A, lvl_seq, lvl_pk_out, lvl_clip_out};
+    reg  [47:0] lvl_s1 = 0, lvl_s2 = 0, lvl_s3 = 0;
+    always @(negedge spi_sck) begin
+        lvl_s1 <= lvl_clk;
+        lvl_s2 <= lvl_s1;
+        if (lvl_s2 == lvl_s1) lvl_s3 <= lvl_s2;
     end
 
     // ---------------- raw ADC capture (debug) ----------------
@@ -444,7 +478,7 @@ module sdr_top (
         .fifo_ren(fifo_ren), .fifo_data(fifo_rdata), .fifo_level(fifo_rlevel),
         .ch_ren(chf_ren), .ch_data(chf_rdata), .ch_level(chf_rlevel),
         .raw_ren(raw_ren), .raw_data(raw_rdata),
-        .status_flags(flags_s2), .i2c_flags(i2c_s2), .clocks_word(clocks_word), .nb_word(nb_word),
+        .status_flags(flags_s2), .i2c_flags(i2c_s2), .clocks_word(clocks_word), .nb_word(nb_word), .level_word(lvl_s3),
         .wr_addr(wr_addr), .wr_data(wr_data), .wr_toggle(wr_toggle)
     );
     wire drive = io_oe && !flash_br;

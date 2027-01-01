@@ -665,6 +665,15 @@ enum { C_SM = 40 /* +0..3: -1, -0.1, +0.1, +1 dB */, C_SM_S9 = 44, C_PPM = 50 /*
        C_PPM_CLOCK, C_BACK };
 static const float CAL_STEPS[4] = {-1, -0.1f, 0.1f, 1};
 static float smeter_cal = SMETER_CAL_DB;   // dBm at the antenna = channel dBFS + this
+// ... without the front-end board; with it its gain comes off (amplifiers, attenuator)
+static float smCal() { return smeter_cal - frontend::gainDb(); }
+// what AUTO uses now (its settings, or AUTO GAIN's choice): the attenuator on the tuned
+// path, each path's amplifier
+static uint8_t feAtt() { return frontend::autoState(radio::settings().freq).att; }
+static bool feHfa() { return frontend::autoState(1e6).relays & frontend::R_HFA; }
+static bool feLna() { return frontend::autoState(100e6).relays & frontend::R_LNA1; }
+// a hand on ATT / HF AMP / LNA: AUTO GAIN ends, its choice becomes the settings
+static void feHand() { frontend::autoGainOff(radio::settings().freq); markDirty(); }
 static const int CAL_X0 = FP_X + 12 + SET_LABEL_W, CAL_BTN = 42, CAL_VAL = 84, CAL_GAP = 6;
 static const int CAL_IH = 38, CAL_Y1 = 4 + 46, CAL_Y2 = 4 + 46 + 80;   // full page rows
 
@@ -715,7 +724,8 @@ static int popSelected()
     case P_AGC:  return st.agc;
     case P_STEP: return step_idx;
     case P_ATT:
-        for (int i = 0; i < NATT_PRESET; i++) if (ATT_PRESET[i] == frontend::autoAtt()) return i;
+        if (frontend::autoGain()) return 0;
+        for (int i = 0; i < NATT_PRESET; i++) if (ATT_PRESET[i] == frontend::autoAtt()) return i + 1;
         return -1;
     default:     return -1;
     }
@@ -724,7 +734,7 @@ static int popSelected()
 static int sliderValue()
 {
     RadioSettings st = radio::settings();
-    if (pop == P_ATT) return frontend::autoAtt();
+    if (pop == P_ATT) return feAtt();
     return pop == P_VOL ? st.volume : st.agc_gain;
 }
 
@@ -732,7 +742,7 @@ static void sliderSet(int v)
 {
     v = constrain(v, sl_min, sl_max);
     if (pop == P_VOL) radio::setVolume(v);
-    else if (pop == P_ATT) frontend::setAutoAtt(v);
+    else if (pop == P_ATT) { feHand(); frontend::setAutoAtt(v); }
     else radio::setAgcGain(v);
     markDirty();
 }
@@ -1301,8 +1311,9 @@ static void openPopup(Popup p, int btn)
         break;
     case P_ATT:
         // presets and the slider, both in 0.5 dB steps of the PE4312
+        strcpy(items[nitems++].label, "AUTO");
         for (int i = 0; i < NATT_PRESET; i++) snprintf(items[nitems++].label, sizeof(items[0].label), "%g", ATT_PRESET[i] * 0.5);
-        cols = NATT_PRESET;
+        cols = NATT_PRESET + 1;
         has_slider = true; sl_min = 0; sl_max = 63;
         break;
     case P_WF:
@@ -1616,14 +1627,16 @@ static void popupSelect(int i)
         using namespace frontend;
         if (!manual()) {
             // AUTO: its own settings (HF AMP, LNA1, the attenuator) switch, the rest shows the state
+            bool own = c == E_HFA || c == E_LNA1 || c == E_ATT0 || (c >= E_ATT && c < E_ATT + 4);
+            if (!own) return;
+            feHand();
             if (c == E_HFA) setHfAmp(!hfAmp());
             else if (c == E_LNA1) setLna(!lna());
             else if (c == E_ATT0) setAutoAtt(0);
-            else if (c >= E_ATT && c < E_ATT + 4) {
+            else {
                 static const int8_t d[4] = {-2, -1, 1, 2};
                 setAutoAtt((uint8_t)std::max(0, std::min(63, autoAtt() + d[c - E_ATT])));
-            } else return;
-            markDirty();
+            }
             return;
         }
         frontend::State m = frontend::manualState();
@@ -1657,7 +1670,7 @@ static void popupSelect(int i)
         if (code >= C_SM && code < C_SM + 4) {
             smeter_cal = roundf((smeter_cal + CAL_STEPS[code - C_SM]) * 10) / 10;
         } else if (code == C_SM_S9) {
-            smeter_cal = roundf((-73 - radio::signalDb()) * 10) / 10;   // the signal now in the channel = S9
+            smeter_cal = roundf((-73 - radio::signalDb() + frontend::gainDb()) * 10) / 10;   // the signal now in the channel = S9
         } else if (code >= C_PPM && code < C_PPM + 4) {
             radio::setPpm(roundf((radio::ppm() + CAL_STEPS[code - C_PPM]) * 10) / 10);
         } else if (code == C_PPM_ZERO) {
@@ -1734,7 +1747,10 @@ static void popupSelect(int i)
         return;
     }
     case P_AGC:  radio::setAgc((Agc)i); break;
-    case P_ATT:  frontend::setAutoAtt(ATT_PRESET[i]); break;
+    case P_ATT:
+        if (i == 0) frontend::setAutoGain(true);
+        else { feHand(); frontend::setAutoAtt(ATT_PRESET[i - 1]); }
+        break;
     case P_STEP: step_idx = i; break;
     case P_FEF: {
         int c = items[i].extra;
@@ -2034,11 +2050,11 @@ static void drawPopup()
             // AUTO's own settings show the setting, not only what the current path took
             bool own = c == E_HFA || c == E_LNA1 || c == E_ATT0 || (c >= E_ATT && c < E_ATT + 4);
             on = c == E_HF ? !vhf : c == E_VHF ? vhf : c == E_MW ? (a.relays & R_MW)
-               : c == E_HFA ? (man ? (a.relays & R_HFA) : hfAmp())
-               : c == E_NOTCH ? (a.relays & R_NOTCH) : c == E_LNA1 ? (man ? (a.relays & R_LNA1) : lna())
+               : c == E_HFA ? (man ? (a.relays & R_HFA) : feHfa())
+               : c == E_NOTCH ? (a.relays & R_NOTCH) : c == E_LNA1 ? (man ? (a.relays & R_LNA1) : feLna())
                : c >= E_BANK && c < E_BANK + 8 ? (a.relays & BANK[c - E_BANK])
                : c == E_AUTO ? !man : c == E_MAN ? man : false;
-            if (c == E_ATT0) snprintf(items[i].label, sizeof(items[i].label), "%.1f dB", (man ? a.att : autoAtt()) * 0.5f);
+            if (c == E_ATT0) snprintf(items[i].label, sizeof(items[i].label), "%s%.1f dB", !man && autoGain() ? "A " : "", (man ? a.att : feAtt()) * 0.5f);
             if (!man && !own && c != E_AUTO && c != E_MAN && c != E_FILT) {
                 // AUTO: the state, the buttons do nothing
                 roundRect(it.x, it.y, it.w, it.h, 0, on ? C_ACC_DK : C_ITEM);
@@ -2271,7 +2287,7 @@ static void drawPopup()
         textIn(F_MED, xv, yv1, CAL_VAL - CAL_GAP, CAL_IH, s, C_TEXT);
         snprintf(s, sizeof(s), "%+.1f ppm", radio::ppm());
         textIn(F_MED, xv, yv2, CAL_VAL - CAL_GAP, CAL_IH, s, C_TEXT);
-        float dbm = radio::signalDb() + smeter_cal;
+        float dbm = radio::signalDb() + smCal();
         snprintf(s, sizeof(s), "now %.1f dBm.  SET S9: feed -73 dBm and press", dbm);
         text(F_SMALL, pop_x + 14, yv1 + CAL_IH + 20, s, C_DIM);
         double f27, fadc;
@@ -2365,7 +2381,7 @@ static void drawPopup()
         int v = sliderValue();
         char s[16];
         if (pop == P_VOL) sprintf(s, "%d", v);
-        else if (pop == P_ATT) sprintf(s, "%.1f dB", v * 0.5f);
+        else if (pop == P_ATT) sprintf(s, "%s%.1f dB", frontend::autoGain() ? "A " : "", v * 0.5f);
         else sprintf(s, "%d dB", v);
         text(F_SMALL, sl_x, sl_y - 14, pop == P_VOL ? "LEVEL" : pop == P_ATT ? "ATTENUATION"
                                        : (radio::settings().agc == AGC_OFF ? "FIXED GAIN" : "MAX GAIN"),
@@ -2633,12 +2649,13 @@ static void drawArea()
         else if (frontend::present(0) || frontend::present(1)) {
             // AUTO off its defaults, on the board that is there
             char a[12];
-            snprintf(a, sizeof(a), "ATT %g", frontend::autoAtt() * 0.5);
-            if (frontend::autoAtt() && frontend::present(1)) pill(x, SPEC_Y + 4, a, C_AMBER, C_BG, &x);
+            bool ag = frontend::autoGain();
+            snprintf(a, sizeof(a), ag ? "ATT A %g" : "ATT %g", feAtt() * 0.5);
+            if (feAtt() && frontend::present(1)) pill(x, SPEC_Y + 4, a, C_AMBER, C_BG, &x);
             if (frontend::present(0)) {
                 bool hf = st.freq < ADC_FS / 2;
-                if (hf && frontend::hfAmp())  pill(x, SPEC_Y + 4, "HF AMP", C_ACC, C_BG, &x);
-                if (!hf && !frontend::lna())  pill(x, SPEC_Y + 4, "LNA OFF", C_AMBER, C_BG, &x);
+                if (hf && feHfa())  pill(x, SPEC_Y + 4, "HF AMP", C_ACC, C_BG, &x);
+                if (!hf && !feLna())  pill(x, SPEC_Y + 4, "LNA OFF", C_AMBER, C_BG, &x);
             }
         }
         // the FT8 decoder runs in the background without UTC: it is still finding the slot timing
@@ -3074,13 +3091,15 @@ static void drawButtons()
         case K_SHOT: strcpy(val, "SHOT"); cap = "SCREEN"; break;
         case K_LOCK: if (tune_lock) { strcpy(val, "ON"); vc = C_AMBER; } else strcpy(val, "OFF"); break;
         case K_ATT: {
-            int a = frontend::autoAtt();
+            int a = feAtt();
             if (a) { snprintf(val, sizeof(val), "%g", a * 0.5); vc = C_ACC; } else strcpy(val, "0");
+            if (frontend::autoGain()) cap = "ATT A";
             break;
         }
         case K_HFAMP: case K_LNA: {
             // the amplifier of the other path: faint, still switches
-            bool on = bar[i] == K_HFAMP ? frontend::hfAmp() : frontend::lna();
+            bool on = bar[i] == K_HFAMP ? feHfa() : feLna();
+            if (frontend::autoGain()) cap = bar[i] == K_HFAMP ? "HF AMP A" : "LNA A";
             bool here = (st.freq < ADC_FS / 2) == (bar[i] == K_HFAMP);
             strcpy(val, on ? "ON" : "OFF");
             vc = !here ? C_FAINT : on ? C_ACC : C_TEXT;
@@ -3144,8 +3163,8 @@ static void doButton(int i)
     case K_SPAN: applyZoom(view_zoom >= 16 ? 1 : view_zoom * 2); break;   // 480 -> 240 -> ... -> 30 -> 480 kHz
     case K_SHOT: takeScreenshot(); break;
     case K_LOCK: tune_lock = !tune_lock; break;
-    case K_HFAMP: frontend::setHfAmp(!frontend::hfAmp()); markDirty(); break;
-    case K_LNA: frontend::setLna(!frontend::lna()); markDirty(); break;
+    case K_HFAMP: feHand(); frontend::setHfAmp(!frontend::hfAmp()); break;
+    case K_LNA: feHand(); frontend::setLna(!frontend::lna()); break;
     }
     markDirty();
     dirty |= D_BTN | D_AREA;
@@ -3430,6 +3449,7 @@ static void saveIfIdle()
     prefs.putUChar("featt", frontend::autoAtt());
     prefs.putBool("fehfa", frontend::hfAmp());
     prefs.putBool("felna", frontend::lna());
+    prefs.putBool("feagc", frontend::autoGain());
 }
 
 // what the header and the buttons show: redraw when it changes
@@ -3437,7 +3457,7 @@ struct Shown {
     double freq;
     uint8_t mode, bw, vol, agc, agc_gain, step, band, link, flags, test, ft8, nr, nb, ar, notch, sql;
     int8_t agc_bar;
-    uint8_t mute, lock, scan, zoom, wflvl, mem, fe;
+    uint8_t mute, lock, scan, zoom, wflvl, mem, fe, feagc;
     uint16_t rec_s;
     uint32_t bw_hz;
     int16_t shift;
@@ -3476,7 +3496,8 @@ static Shown currentShown()
     s.zoom = view_zoom;
     s.wflvl = (uint8_t)wf_level;
     s.mem = mem_dirty;
-    s.fe = frontend::autoAtt() | frontend::hfAmp() << 6 | frontend::lna() << 7;
+    s.fe = feAtt() | feHfa() << 6 | feLna() << 7;
+    s.feagc = frontend::autoGain();
     rec::Status rs = rec::status();
     s.rec_s = rs.audio ? rs.audio_ms / 1000 + 1 : 0;
     return s;
@@ -3645,6 +3666,9 @@ static void debugLog()
                   (unsigned long)as.fill, as.ppm, (unsigned long)as.underruns, (unsigned long)as.overruns,
                   as.i2s_hz, as.iq_hz, (unsigned long)as.gap_max_us, (unsigned long)(as.impulses - prev_imp));
     prev_imp = as.impulses;
+    if (frontend::levelKnown())
+        Serial.printf("adc: peak %.1f dBFS  near full scale %lu  front end gain %+.1f dB%s\n", frontend::levelPeakDb(),
+                      (unsigned long)frontend::levelClip(), frontend::gainDb(), frontend::autoGain() ? "  AUTO GAIN" : "");
     Serial.printf("spectrum: span %g kHz fft %lu us  carrier %+.1f Hz %.0f dBFS  ppm %+.1f  smcal %+.1f\n", PAN_FS / 1000 / view_zoom,
                   (unsigned long)spec_us, radio::carrierOffsetHz(), radio::carrierDb(), radio::ppm(), smeter_cal);
     if (radio::settings().mode == MODE_WFM) {
@@ -3793,6 +3817,7 @@ bool begin()
         frontend::setAutoAtt(p.getUChar("featt", 0));
         frontend::setHfAmp(p.getBool("fehfa", false));
         frontend::setLna(p.getBool("felna", true));
+        frontend::setAutoGain(p.getBool("feagc", false));
         p.end();
     }
     prefs.begin("radio", false);
@@ -3987,7 +4012,7 @@ void loop()
     static uint32_t last_meter = 0;
     if (millis() - last_meter >= 100) {
         last_meter = millis();
-        float dbm = radio::signalDb() + smeter_cal;
+        float dbm = radio::signalDb() + smCal();
         meter_dbm += (dbm - meter_dbm) * (dbm > meter_dbm ? 0.6f : 0.25f);
         if (meter_dbm >= meter_peak) { meter_peak = meter_dbm; meter_peak_ms = millis(); }
         else if (millis() - meter_peak_ms > 1200) meter_peak -= 2;
@@ -4048,7 +4073,7 @@ void loop()
     dirty = 0;
 
     saveIfIdle();
-    if (usbmode::active()) usbmode::loop(tuneTo, smeter_cal);   // CAT
+    if (usbmode::active()) usbmode::loop(tuneTo, smCal());   // CAT
     else debugLog();                                            // the console shares the port
     delay(2);
 }

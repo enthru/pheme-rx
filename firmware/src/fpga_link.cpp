@@ -316,6 +316,17 @@ bool readBlanker(uint32_t &impulses, uint32_t &samples)
     return true;
 }
 
+bool readLevel(AdcLevel &l)
+{
+    quadRead(0x32, 6);
+    const uint8_t *b = s_rxbuf;
+    if (b[0] != 0x5A) return false;
+    l.seq = b[1];
+    l.peak = ((uint16_t)b[2] << 4) | (b[3] >> 4);
+    l.clip = ((uint32_t)(b[3] & 15) << 16) | ((uint32_t)b[4] << 8) | b[5];
+    return l.peak <= 2048;
+}
+
 void readRaw(uint16_t *codes)
 {
     writeReg(FPGA_REG_RAW, 1);

@@ -110,6 +110,14 @@ void setHfAmp(bool on) { s_hfa = on; }
 bool hfAmp() { return s_hfa; }
 void setLna(bool on) { s_lna = on; }
 bool lna() { return s_lna; }
+static bool s_agc = false;
+void setAutoGain(bool on) { s_agc = on; }
+bool autoGain() { return s_agc; }
+void autoGainOff(double) { s_agc = false; }
+bool levelKnown() { return true; }
+float levelPeakDb() { return -12; }
+uint32_t levelClip() { return 0; }
+float gainDb() { return 0; }
 static const Filter DEF[8] = {{50000000, 54000000, true}, {66000000, 74000000, true}, {87500000, 108000000, true},
     {108000000, 118000000, true}, {118000000, 138000000, true}, {156000000, 162000000, true},
     {144000000, 148000000, true}, {243000000, 270000000, true}};
@@ -555,7 +563,7 @@ int main()
         save("out/buttons.ppm");
         cmd("T450,24"); run(6); cmd("T450,24"); run(10); save("out/main_carousel.ppm");
         cmd("T472,250"); run(10); cmd("T472,250"); run(10); save("out/main_carousel2.ppm");
-        cmd("T370,250"); run(6); cmd("T305,250"); run(6); save("out/att.ppm"); cmd("T240,123"); run(6); save("out/att12.ppm"); cmd("T450,10"); run(6); save("out/main_att.ppm");
+        cmd("T370,250"); run(6); cmd("T305,250"); run(6); save("out/att.ppm"); cmd("T50,123"); run(6); save("out/att_auto.ppm"); cmd("T450,10"); run(6); save("out/main_att_auto.ppm"); cmd("T305,250"); run(6); cmd("T278,123"); run(6); save("out/att12.ppm"); cmd("T450,10"); run(6); save("out/main_att.ppm");
         cmd("T380,30"); run(6); cmd("T391,125"); run(6); cmd("T184,244"); run(6); cmd("T190,69"); run(6);
         cmd("T450,24"); run(6); cmd("T450,24"); run(10); save("out/main_default.ppm");
     }

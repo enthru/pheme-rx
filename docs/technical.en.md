@@ -159,6 +159,7 @@ SPI mode 0 (sample on the rising SCK edge, shift on the falling edge), FPGA is t
 | channel read | `0x21` | 8 dummy clocks, then N × 96 bits from the receive channel FIFO (see 4.3) |
 | clock counters read | `0x30` | 8 dummy clocks, then 48 bits: 27 MHz cycle counter [23:0] and ADC clock cycle counter [23:0] |
 | blanker counters read | `0x31` | 8 dummy clocks, then 48 bits: impulses [23:0] and blanked ADC samples [23:0] (both wrap) |
+| ADC level read | `0x32` | 8 dummy clocks, then 48 bits: `0x5A`, window number [7:0], the largest ADC code magnitude [11:0] (0…2048) and the number of samples within 32 codes of full scale [19:0] over the last window of 2²² samples (68 ms). The firmware runs the attenuator and amplifiers of the RF front-end board from it (AUTO GAIN) |
 | raw ADC codes read (debug) | `0x22` | 8 dummy clocks, then 1024 × 48 bits: 4 raw 12-bit ADC codes each, oldest first; the capture is started by a write to register `0x09` |
 
 ### 4.2 Timing

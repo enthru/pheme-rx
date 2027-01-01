@@ -2,6 +2,7 @@ fpga/build/
 fpga/impl/
 fpga/sim/*.vvp
 fpga/sim/iq_out.txt
+fpga/sim/sdr_out.txt
 firmware/.pio/
 firmware/.vscode/
 firmware/test/ui_preview/out/
