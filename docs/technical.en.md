@@ -246,7 +246,7 @@ Test: `fpga/sim/tb_flash.v` with a flash model: before the bridge is on the flas
 
 ### 4.8 I2C to the RF front-end board
 
-`i2c_master.v`: a write-only I2C master at 100 kHz on pins 52 (SCL) and 53 (SDA), open drain, with 4.7 kΩ pull-ups on the front-end board. The ESP32 controls the two PCA9555 of the [RF front-end board](../hardware/rf_frontend/README.en.md) with it.
+`i2c_master.v`: a write-only I2C master at 100 kHz on pins 52 (SCL) and 53 (SDA), open drain, with 4.7 kΩ pull-ups on the front-end board. The ESP32 controls the two PCA9555 of the RF front-end board with it.
 
 * The ESP32 writes commands into register `0x0B`; they go into a 32-word FIFO. A word holds up to three bytes; bits 31 and 30 put a START before the first byte and a STOP after the last. A transaction is the words from START to STOP, and the first byte after START is the address. `fpga::i2cWrite` cuts a transaction of up to 96 bytes into such words.
 * A NACK ends the transaction: STOP, its other words are skipped, and the next transaction runs as usual. The NACK flag in the status word stays until a new batch starts, i.e. a write into an idle master.
