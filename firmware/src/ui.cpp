@@ -72,9 +72,10 @@ static const int NBTN   = 8;                                    // bottom bar wi
 // bottom bar: which buttons, in what order (SETTINGS -> BUTTONS, NVS "bar"); with the
 // carousel any number, 7 in sight, swiped sideways, borderless arrows at the edges
 enum BtnKind : uint8_t { K_BAND, K_MODE, K_FILTER, K_AGC, K_STEP, K_DOWN, K_UP, K_VOL, K_REC, K_SQL, K_MEM, K_SCAN,
-                         K_NR, K_NB, K_NOTCH, K_MUTE, K_SPAN, K_LEVELS, K_SHOT, K_LOCK, NKIND };
+                         K_NR, K_NB, K_NOTCH, K_MUTE, K_SPAN, K_LEVELS, K_SHOT, K_LOCK, K_ATT, K_HFAMP, K_LNA, NKIND };
 static const char *const KIND_NAME[NKIND] = {"BAND", "MODE", "FILTER", "AGC", "STEP", "< STEP", "STEP >", "VOL", "REC",
-                                             "SQL", "MEM", "SCAN", "NR", "NB", "NOTCH", "MUTE", "SPAN", "LEVELS", "SHOT", "LOCK"};
+                                             "SQL", "MEM", "SCAN", "NR", "NB", "NOTCH", "MUTE", "SPAN", "LEVELS", "SHOT", "LOCK",
+                                             "ATT", "HF AMP", "LNA"};
 static uint8_t bar[NKIND] = {K_BAND, K_MODE, K_FILTER, K_AGC, K_STEP, K_DOWN, K_UP, K_VOL};
 static int nbar = 8;
 static bool carousel = false;
@@ -599,10 +600,12 @@ static void setTheme(int i)
 }
 
 // ---------------- popups ----------------
-enum Popup { P_NONE, P_BAND, P_MODE, P_BW, P_AGC, P_STEP, P_VOL, P_KEYPAD, P_SETUP, P_WIFI, P_TEXT, P_CAL, P_REC, P_VIEW, P_TEST, P_FPGA, P_NET, P_USB, P_TOOLS, P_WF, P_SCREEN, P_BTNS, P_FE, P_FEF };
+enum Popup { P_NONE, P_BAND, P_MODE, P_BW, P_AGC, P_STEP, P_VOL, P_KEYPAD, P_SETUP, P_WIFI, P_TEXT, P_CAL, P_REC, P_VIEW, P_TEST, P_FPGA, P_NET, P_USB, P_TOOLS, P_WF, P_SCREEN, P_BTNS, P_FE, P_FEF, P_ATT };
 static char kp_buf[12];                  // keypad entry
 static int kp_len = 0;
-static int kp_target = 0;           // keypad: 0 tunes, 1 / 2 = FROM / TO of the place on P_FEF
+static int kp_target = 0;
+static const int NATT_PRESET = 5;
+static const uint8_t ATT_PRESET[NATT_PRESET] = {0, 12, 24, 40, 63};   // 0, 6, 12, 20, 31.5 dB           // keypad: 0 tunes, 1 / 2 = FROM / TO of the place on P_FEF
 static const char *KP_KEYS[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "DEL", "MHz", "kHz", "CANCEL"};
 static const int KP_N = sizeof(KP_KEYS) / sizeof(KP_KEYS[0]);
 struct Item { int16_t x, y, w, h; char label[34]; int8_t extra; };
@@ -711,6 +714,9 @@ static int popSelected()
     case P_BW:   return -1;   // by item code in drawPopup
     case P_AGC:  return st.agc;
     case P_STEP: return step_idx;
+    case P_ATT:
+        for (int i = 0; i < NATT_PRESET; i++) if (ATT_PRESET[i] == frontend::autoAtt()) return i;
+        return -1;
     default:     return -1;
     }
 }
@@ -718,6 +724,7 @@ static int popSelected()
 static int sliderValue()
 {
     RadioSettings st = radio::settings();
+    if (pop == P_ATT) return frontend::autoAtt();
     return pop == P_VOL ? st.volume : st.agc_gain;
 }
 
@@ -725,6 +732,7 @@ static void sliderSet(int v)
 {
     v = constrain(v, sl_min, sl_max);
     if (pop == P_VOL) radio::setVolume(v);
+    else if (pop == P_ATT) frontend::setAutoAtt(v);
     else radio::setAgcGain(v);
     markDirty();
 }
@@ -738,6 +746,7 @@ static const char *popTitle()
     case P_AGC:  return "AGC";
     case P_STEP: return "TUNING STEP";
     case P_VOL:  return "VOLUME";
+    case P_ATT:  return "ATTENUATOR";
     case P_WF:   return "WATERFALL";
     case P_KEYPAD: {
         if (!kp_target) return "FREQUENCY";
@@ -1039,7 +1048,7 @@ static void openPopup(Popup p, int btn)
             const int c[2] = {BT_CAR, BT_CAR + 1};
             rowFill(x0, x1, FP_R0, ih, gap, 2, l, c);
         }
-        const int cols = 5, rows = (NKIND + cols - 1) / cols, gy = FP_R0 + 48, gh = FP_BOTTOM - 4 - gy;
+        const int cols = 6, rows = (NKIND + cols - 1) / cols, gy = FP_R0 + 48, gh = FP_BOTTOM - 4 - gy;
         const int w = (pop_w - 24 - (cols - 1) * gap) / cols, h = (gh - (rows - 1) * 4) / rows;
         for (int k = 0; k < NKIND; k++) {
             Item &it = items[nitems++];
@@ -1289,6 +1298,12 @@ static void openPopup(Popup p, int btn)
         break;
     case P_VOL:
         has_slider = true; sl_min = 0; sl_max = 30;
+        break;
+    case P_ATT:
+        // presets and the slider, both in 0.5 dB steps of the PE4312
+        for (int i = 0; i < NATT_PRESET; i++) snprintf(items[nitems++].label, sizeof(items[0].label), "%g", ATT_PRESET[i] * 0.5);
+        cols = NATT_PRESET;
+        has_slider = true; sl_min = 0; sl_max = 63;
         break;
     case P_WF:
         // two sliders side by side at the top of the area, over the spectrum
@@ -1598,9 +1613,20 @@ static void popupSelect(int i)
             frontend::setManual(true);
             return;
         }
-        if (!frontend::manual()) return;   // AUTO: the buttons only show the state
-        frontend::State m = frontend::manualState();
         using namespace frontend;
+        if (!manual()) {
+            // AUTO: its own settings (HF AMP, LNA1, the attenuator) switch, the rest shows the state
+            if (c == E_HFA) setHfAmp(!hfAmp());
+            else if (c == E_LNA1) setLna(!lna());
+            else if (c == E_ATT0) setAutoAtt(0);
+            else if (c >= E_ATT && c < E_ATT + 4) {
+                static const int8_t d[4] = {-2, -1, 1, 2};
+                setAutoAtt((uint8_t)std::max(0, std::min(63, autoAtt() + d[c - E_ATT])));
+            } else return;
+            markDirty();
+            return;
+        }
+        frontend::State m = frontend::manualState();
         switch (c) {
         case E_HF:    m.relays &= ~R_VHF; break;
         case E_VHF:   m.relays |= R_VHF; break;
@@ -1708,6 +1734,7 @@ static void popupSelect(int i)
         return;
     }
     case P_AGC:  radio::setAgc((Agc)i); break;
+    case P_ATT:  frontend::setAutoAtt(ATT_PRESET[i]); break;
     case P_STEP: step_idx = i; break;
     case P_FEF: {
         int c = items[i].extra;
@@ -1768,7 +1795,7 @@ static void popupSelect(int i)
     }
     markDirty();
     dirty |= D_ALL;
-    if (pop != P_AGC) closePopup();
+    if (pop != P_AGC && pop != P_ATT) closePopup();
 }
 
 static void fltSlider(int i, int &x, int &w, int &y)
@@ -2004,12 +2031,15 @@ static void drawPopup()
             bool man = manual();
             State a = man ? manualState() : applied();
             bool vhf = a.relays & R_VHF;
-            on = c == E_HF ? !vhf : c == E_VHF ? vhf : c == E_MW ? (a.relays & R_MW) : c == E_HFA ? (a.relays & R_HFA)
-               : c == E_NOTCH ? (a.relays & R_NOTCH) : c == E_LNA1 ? (a.relays & R_LNA1)
+            // AUTO's own settings show the setting, not only what the current path took
+            bool own = c == E_HFA || c == E_LNA1 || c == E_ATT0 || (c >= E_ATT && c < E_ATT + 4);
+            on = c == E_HF ? !vhf : c == E_VHF ? vhf : c == E_MW ? (a.relays & R_MW)
+               : c == E_HFA ? (man ? (a.relays & R_HFA) : hfAmp())
+               : c == E_NOTCH ? (a.relays & R_NOTCH) : c == E_LNA1 ? (man ? (a.relays & R_LNA1) : lna())
                : c >= E_BANK && c < E_BANK + 8 ? (a.relays & BANK[c - E_BANK])
                : c == E_AUTO ? !man : c == E_MAN ? man : false;
-            if (c == E_ATT0) snprintf(items[i].label, sizeof(items[i].label), "%.1f dB", a.att * 0.5f);
-            if (!man && c != E_AUTO && c != E_MAN) {
+            if (c == E_ATT0) snprintf(items[i].label, sizeof(items[i].label), "%.1f dB", (man ? a.att : autoAtt()) * 0.5f);
+            if (!man && !own && c != E_AUTO && c != E_MAN && c != E_FILT) {
                 // AUTO: the state, the buttons do nothing
                 roundRect(it.x, it.y, it.w, it.h, 0, on ? C_ACC_DK : C_ITEM);
                 textIn(F_MED, it.x, it.y, it.w, it.h, it.label, on ? C_TEXT : C_FAINT);
@@ -2061,7 +2091,8 @@ static void drawPopup()
             }
             continue;
         }
-        const Font &f = (pop == P_KEYPAD || (pop == P_TEXT && !it.extra)) ? F_VAL : F_MED;
+        const Font &f = (pop == P_KEYPAD || (pop == P_TEXT && !it.extra)) ? F_VAL
+                      : textWidth(F_MED, it.label) > it.w - 6 ? F_SMALL : F_MED;   // a long label: smaller
         textIn(f, it.x, it.y, it.w, it.h, it.label, on ? C_BG : C_TEXT);
     }
     if (setupPage(pop)) {
@@ -2334,8 +2365,10 @@ static void drawPopup()
         int v = sliderValue();
         char s[16];
         if (pop == P_VOL) sprintf(s, "%d", v);
+        else if (pop == P_ATT) sprintf(s, "%.1f dB", v * 0.5f);
         else sprintf(s, "%d dB", v);
-        text(F_SMALL, sl_x, sl_y - 14, pop == P_VOL ? "LEVEL" : (radio::settings().agc == AGC_OFF ? "FIXED GAIN" : "MAX GAIN"),
+        text(F_SMALL, sl_x, sl_y - 14, pop == P_VOL ? "LEVEL" : pop == P_ATT ? "ATTENUATION"
+                                       : (radio::settings().agc == AGC_OFF ? "FIXED GAIN" : "MAX GAIN"),
              C_DIM);
         text(F_MED, sl_x + sl_w, sl_y - 13, s, C_TEXT, RIGHT);
         int kx = sl_x + (v - sl_min) * sl_w / (sl_max - sl_min);
@@ -2597,6 +2630,17 @@ static void drawArea()
         else if (fs.overflow)      pill(x, SPEC_Y + 4, "OVF", C_AMBER, C_BG, &x);
         if (st.test_tone)          pill(x, SPEC_Y + 4, "TEST", C_ACC, C_BG, &x);
         if (frontend::manual())    pill(x, SPEC_Y + 4, "FE MAN", C_AMBER, C_BG, &x);
+        else if (frontend::present(0) || frontend::present(1)) {
+            // AUTO off its defaults, on the board that is there
+            char a[12];
+            snprintf(a, sizeof(a), "ATT %g", frontend::autoAtt() * 0.5);
+            if (frontend::autoAtt() && frontend::present(1)) pill(x, SPEC_Y + 4, a, C_AMBER, C_BG, &x);
+            if (frontend::present(0)) {
+                bool hf = st.freq < ADC_FS / 2;
+                if (hf && frontend::hfAmp())  pill(x, SPEC_Y + 4, "HF AMP", C_ACC, C_BG, &x);
+                if (!hf && !frontend::lna())  pill(x, SPEC_Y + 4, "LNA OFF", C_AMBER, C_BG, &x);
+            }
+        }
         // the FT8 decoder runs in the background without UTC: it is still finding the slot timing
         if (ft8::active() && !ft8_view && !ft8::stats().phase_ok) pill(x, SPEC_Y + 4, "FT8 SYNC", C_AMBER, C_BG, &x);
         if (tune_lock) pill(x, SPEC_Y + 4, "LOCK", C_AMBER, C_BG, &x);
@@ -3029,6 +3073,20 @@ static void drawButtons()
         case K_LEVELS: snprintf(val, sizeof(val), "%+d", wf_level); cap = "WF LEVEL"; break;
         case K_SHOT: strcpy(val, "SHOT"); cap = "SCREEN"; break;
         case K_LOCK: if (tune_lock) { strcpy(val, "ON"); vc = C_AMBER; } else strcpy(val, "OFF"); break;
+        case K_ATT: {
+            int a = frontend::autoAtt();
+            if (a) { snprintf(val, sizeof(val), "%g", a * 0.5); vc = C_ACC; } else strcpy(val, "0");
+            break;
+        }
+        case K_HFAMP: case K_LNA: {
+            // the amplifier of the other path: faint, still switches
+            bool on = bar[i] == K_HFAMP ? frontend::hfAmp() : frontend::lna();
+            bool here = (st.freq < ADC_FS / 2) == (bar[i] == K_HFAMP);
+            strcpy(val, on ? "ON" : "OFF");
+            vc = !here ? C_FAINT : on ? C_ACC : C_TEXT;
+            if (!here) cc = C_FAINT;
+            break;
+        }
         }
         text(F_TINY, x + w / 2, y + 11, cap, cc, CENTER);
         const Font &vf = textWidth(F_VAL, val) <= w - 6 ? F_VAL : F_MED;
@@ -3063,7 +3121,7 @@ static void doButton(int i)
     RadioSettings st = radio::settings();
     const int k = bar[i];
     Popup p = k == K_BAND || k == K_MEM ? P_BAND : k == K_MODE ? P_MODE : k == K_FILTER ? P_BW : k == K_AGC ? P_AGC
-            : k == K_STEP ? P_STEP : k == K_VOL ? P_VOL : k == K_LEVELS ? P_WF : P_NONE;
+            : k == K_STEP ? P_STEP : k == K_VOL ? P_VOL : k == K_LEVELS ? P_WF : k == K_ATT ? P_ATT : P_NONE;
     if (p != P_NONE) {
         if (pop_btn == i) { closePopup(); return; }
         if (k == K_MEM) { band_tab = 1; mem_arm = 0; }
@@ -3086,6 +3144,8 @@ static void doButton(int i)
     case K_SPAN: applyZoom(view_zoom >= 16 ? 1 : view_zoom * 2); break;   // 480 -> 240 -> ... -> 30 -> 480 kHz
     case K_SHOT: takeScreenshot(); break;
     case K_LOCK: tune_lock = !tune_lock; break;
+    case K_HFAMP: frontend::setHfAmp(!frontend::hfAmp()); markDirty(); break;
+    case K_LNA: frontend::setLna(!frontend::lna()); markDirty(); break;
     }
     markDirty();
     dirty |= D_BTN | D_AREA;
@@ -3262,8 +3322,8 @@ static void pollEncoder()
         last_detent = c;
         if (scan_kind != SCAN_OFF) { scanStop(); return; }
         RadioSettings st = radio::settings();
-        if (pop == P_VOL || pop == P_AGC) {
-            sliderSet(sliderValue() + d * (pop == P_VOL ? 1 : 2));
+        if (pop == P_VOL || pop == P_AGC || pop == P_ATT) {
+            sliderSet(sliderValue() + d * (pop == P_AGC ? 2 : 1));
             dirty |= D_AREA | D_BTN;
         } else if (!tune_lock) {
             tuneTo(snap(st.freq, STEPS[step_idx]) + (double)d * STEPS[step_idx]);
@@ -3367,6 +3427,9 @@ static void saveIfIdle()
     prefs.putUChar("wfpal", wfpal_idx);
     prefs.putFloat("smcal", smeter_cal);
     prefs.putFloat("ppm", radio::ppm());
+    prefs.putUChar("featt", frontend::autoAtt());
+    prefs.putBool("fehfa", frontend::hfAmp());
+    prefs.putBool("felna", frontend::lna());
 }
 
 // what the header and the buttons show: redraw when it changes
@@ -3374,7 +3437,7 @@ struct Shown {
     double freq;
     uint8_t mode, bw, vol, agc, agc_gain, step, band, link, flags, test, ft8, nr, nb, ar, notch, sql;
     int8_t agc_bar;
-    uint8_t mute, lock, scan, zoom, wflvl, mem;
+    uint8_t mute, lock, scan, zoom, wflvl, mem, fe;
     uint16_t rec_s;
     uint32_t bw_hz;
     int16_t shift;
@@ -3413,6 +3476,7 @@ static Shown currentShown()
     s.zoom = view_zoom;
     s.wflvl = (uint8_t)wf_level;
     s.mem = mem_dirty;
+    s.fe = frontend::autoAtt() | frontend::hfAmp() << 6 | frontend::lna() << 7;
     rec::Status rs = rec::status();
     s.rec_s = rs.audio ? rs.audio_ms / 1000 + 1 : 0;
     return s;
@@ -3723,6 +3787,14 @@ bool begin()
 #endif
 
     frontend::loadFilters();
+    {
+        Preferences p;
+        p.begin("radio", true);
+        frontend::setAutoAtt(p.getUChar("featt", 0));
+        frontend::setHfAmp(p.getBool("fehfa", false));
+        frontend::setLna(p.getBool("felna", true));
+        p.end();
+    }
     prefs.begin("radio", false);
     RadioSettings st = {};
     st.freq = prefs.getDouble("freq", 7100000);

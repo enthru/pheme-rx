@@ -44,8 +44,18 @@ struct State {
     bool operator!=(const State &o) const { return !(*this == o); }
 };
 
-// what AUTO switches in for a frequency: path, notch, LNA1, the fitted bank filter
-// covering it (the lowest place when two cover it; none: no filter); MW high-pass above 1.8 MHz; HF amplifier off, attenuator 0
+// AUTO's own settings (saved by the UI): the attenuator, the HF amplifier on the HF
+// path, LNA1 on the VHF path
+void setAutoAtt(uint8_t att);    // 0.5 dB steps (0..63)
+uint8_t autoAtt();
+void setHfAmp(bool on);          // default off
+bool hfAmp();
+void setLna(bool on);            // default on
+bool lna();
+
+// what AUTO switches in for a frequency: path, notch, LNA1 when on, the fitted bank
+// filter covering it (the lowest place when two cover it; none: no filter); on HF the
+// MW high-pass above 1.8 MHz and the HF amplifier when on; the attenuator as set
 State autoState(double hz);
 
 // MANUAL: the relays and the attenuator as set here, AUTO stays out of it (not saved:

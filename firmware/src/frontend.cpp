@@ -57,14 +57,26 @@ static const uint8_t PCA_RELAYS = 0x20, PCA_ATT = 0x21;
 // PCA9555 0x21 port 0: PE4312 serial lines
 static const uint8_t ATT_DATA = 1 << 0, ATT_CLK = 1 << 1, ATT_LE = 1 << 2;
 
+// AUTO's settings, UI -> DSP task: [5:0] attenuator, [8] HF amplifier, [9] LNA1
+static volatile uint32_t s_user = 1u << 9;
+void setAutoAtt(uint8_t att) { s_user = (s_user & ~63u) | (att > 63 ? 63 : att); }
+uint8_t autoAtt() { return s_user & 63; }
+void setHfAmp(bool on) { s_user = on ? (s_user | 1u << 8) : (s_user & ~(1u << 8)); }
+bool hfAmp() { return s_user & 1u << 8; }
+void setLna(bool on) { s_user = on ? (s_user | 1u << 9) : (s_user & ~(1u << 9)); }
+bool lna() { return s_user & 1u << 9; }
+
 State autoState(double hz)
 {
-    State s = {0, 0};
+    uint32_t u = s_user;
+    State s = {0, (uint8_t)(u & 63)};
     if (hz < ADC_FS / 2) {
         if (hz >= 1.8e6) s.relays |= R_MW;
+        if (u & 1u << 8) s.relays |= R_HFA;
         return s;
     }
-    s.relays = R_VHF | R_LNA1;
+    s.relays = R_VHF;
+    if (u & 1u << 9) s.relays |= R_LNA1;
     if (hz < 86.0e6 || hz > 110.0e6) s.relays |= R_NOTCH;
     for (int i = 0; i < 8; i++) {
         Filter f = filter(i);
