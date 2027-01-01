@@ -26,6 +26,17 @@ enum : uint16_t {
 };
 extern const uint16_t BANK[8];   // F1..F8
 
+// what is fitted on a bank place and the band AUTO picks it for (Hz); set on the
+// FE FILTERS page and kept in NVS, the defaults are the README's filters
+struct Filter {
+    uint32_t lo, hi;
+    bool fitted;
+};
+Filter filter(int place);        // place 0..7 = F1..F8
+Filter filterDefault(int place);
+void setFilter(int place, Filter f);   // saved
+void loadFilters();              // from NVS, once at start
+
 struct State {
     uint16_t relays;
     uint8_t  att;                // attenuator, 0.5 dB steps (0..63)
@@ -33,8 +44,8 @@ struct State {
     bool operator!=(const State &o) const { return !(*this == o); }
 };
 
-// what AUTO switches in for a frequency: path, notch, LNA1, the bank filter
-// covering it (if any); MW high-pass above 1.8 MHz; HF amplifier off, attenuator 0
+// what AUTO switches in for a frequency: path, notch, LNA1, the fitted bank filter
+// covering it (the lowest place when two cover it; none: no filter); MW high-pass above 1.8 MHz; HF amplifier off, attenuator 0
 State autoState(double hz);
 
 // MANUAL: the relays and the attenuator as set here, AUTO stays out of it (not saved:

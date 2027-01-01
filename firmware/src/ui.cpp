@@ -599,9 +599,10 @@ static void setTheme(int i)
 }
 
 // ---------------- popups ----------------
-enum Popup { P_NONE, P_BAND, P_MODE, P_BW, P_AGC, P_STEP, P_VOL, P_KEYPAD, P_SETUP, P_WIFI, P_TEXT, P_CAL, P_REC, P_VIEW, P_TEST, P_FPGA, P_NET, P_USB, P_TOOLS, P_WF, P_SCREEN, P_BTNS, P_FE };
+enum Popup { P_NONE, P_BAND, P_MODE, P_BW, P_AGC, P_STEP, P_VOL, P_KEYPAD, P_SETUP, P_WIFI, P_TEXT, P_CAL, P_REC, P_VIEW, P_TEST, P_FPGA, P_NET, P_USB, P_TOOLS, P_WF, P_SCREEN, P_BTNS, P_FE, P_FEF };
 static char kp_buf[12];                  // keypad entry
 static int kp_len = 0;
+static int kp_target = 0;           // keypad: 0 tunes, 1 / 2 = FROM / TO of the place on P_FEF
 static const char *KP_KEYS[] = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "0", ".", "DEL", "MHz", "kHz", "CANCEL"};
 static const int KP_N = sizeof(KP_KEYS) / sizeof(KP_KEYS[0]);
 struct Item { int16_t x, y, w, h; char label[34]; int8_t extra; };
@@ -610,7 +611,8 @@ static bool rec_from_hdr = false;
 static bool span_open = false;      // SETTINGS: the SPAN drop-down list is open   // P_REC opened from the header's REC mark, not from SETTINGS
 // Menu pages take the whole screen (header and buttons hidden); the quick popups
 // (band, mode, filter, AGC, step, volume, keypad) stay over the panorama.
-static bool fullPage() { return pop == P_SETUP || pop == P_VIEW || pop == P_CAL || pop == P_REC || pop == P_WIFI || pop == P_TEST || pop == P_FPGA || pop == P_NET || pop == P_USB || pop == P_TOOLS || pop == P_SCREEN || pop == P_BTNS || pop == P_FE; }
+static bool fullPage() { return pop == P_SETUP || pop == P_VIEW || pop == P_CAL || pop == P_REC || pop == P_WIFI || pop == P_TEST || pop == P_FPGA || pop == P_NET || pop == P_USB || pop == P_TOOLS || pop == P_SCREEN || pop == P_BTNS || pop == P_FE || pop == P_FEF ||
+                              (pop == P_KEYPAD && kp_target); }
 // SETTINGS and the section pages under it share the S_* codes
 static bool setupPage(Popup p) { return p == P_SETUP || p == P_NET || p == P_USB || p == P_TOOLS; }
 static const int FP_X = 4, FP_Y = 4, FP_W = LCD_W - 8, FP_H = LCD_H - 8;
@@ -645,9 +647,15 @@ static const int SET_PAGES_Y = FP_R0 + 62;   // SETTINGS: the page buttons, unde
 
 // RF front-end board (P_FE): HF row, VHF row, bank F1..F8, attenuator, mode
 enum { E_HF = 1, E_MW, E_HFA, E_VHF, E_NOTCH, E_LNA1, E_BANK = 10 /* +0..7 */, E_ATT = 20 /* +0..3: -1, -0.5, +0.5, +1 dB */,
-       E_ATT0 = 24, E_AUTO = 30, E_MAN, E_BACK };
+       E_ATT0 = 24, E_AUTO = 30, E_MAN, E_BACK, E_FILT };
 static const int FE_ROW = 40, FE_IH = 34;
 static uint32_t fe_draw_ms = 0;
+
+// bank filter settings (P_FEF): place, band edges (keypad), fitted or empty, defaults
+enum { F_PLACE = 60 /* +0..7 */, F_LO = 70, F_HI, F_FIT, F_EMPTY, F_DEF, F_ALLDEF, F_BACK };
+static int fef_place = 0;           // 0..7 = F1..F8
+static bool fef_arm = false;        // ALL DEFAULT asked once: the next tap does it
+static const char *fef_msg = "";    // why the last entry was refused
 
 // calibration (P_CAL): item codes
 enum { C_SM = 40 /* +0..3: -1, -0.1, +0.1, +1 dB */, C_SM_S9 = 44, C_PPM = 50 /* +0..3 */, C_PPM_ZERO = 54,
@@ -731,7 +739,12 @@ static const char *popTitle()
     case P_STEP: return "TUNING STEP";
     case P_VOL:  return "VOLUME";
     case P_WF:   return "WATERFALL";
-    case P_KEYPAD: return "FREQUENCY";
+    case P_KEYPAD: {
+        if (!kp_target) return "FREQUENCY";
+        static char t[12];
+        snprintf(t, sizeof(t), "F%d %s", fef_place + 1, kp_target == 1 ? "FROM" : "TO");
+        return t;
+    }
     case P_SETUP: return "SETTINGS";
     case P_CAL:   return "CALIBRATION";
     case P_REC:   return "RECORDING TO THE SD CARD";
@@ -744,6 +757,7 @@ static const char *popTitle()
     case P_USB:   return "USB";
     case P_TOOLS: return "TOOLS";
     case P_FE:    return "FRONT END";
+    case P_FEF:   return "FE FILTERS";
     case P_WIFI:  return wifi_scanning ? "WI-FI: SCANNING..." : "WI-FI: CHOOSE A NETWORK";
     case P_TEXT:  return tx_title;
     default:     return "";
@@ -763,6 +777,14 @@ static void openText(const char *title, const char *initial, int maxlen, void (*
     tx_layer = 0;
     tx_done = done;
     openPopup(P_TEXT, -1);
+}
+
+static void addItem(int x, int y, int w, int h, const char *lab, int code)
+{
+    Item &it = items[nitems++];
+    it.x = x; it.y = y; it.w = w; it.h = h;
+    strcpy(it.label, lab);
+    it.extra = code;
 }
 
 static void addClose()
@@ -1089,10 +1111,41 @@ static void openPopup(Popup p, int btn)
             const int c[2] = {E_AUTO, E_MAN};
             rowFill(x1 - 200, x1, FP_BOTTOM, 40, gap, 2, l, c);
         }
+        addItem(pop_x + 124, FP_BOTTOM, 130, 40, "FILTERS...", E_FILT);
         Item &it = items[nitems++];
         it.x = pop_x + 12; it.y = FP_BOTTOM; it.w = 100; it.h = 40;
         strcpy(it.label, "BACK");
         it.extra = E_BACK;
+        addClose();
+        dirty |= D_ALL;
+        return;
+    }
+    case P_FEF: {
+        pop_x = FP_X; pop_w = FP_W; pop_y = FP_Y; pop_h = FP_H;
+        const int gap = 5, x0 = pop_x + 12 + SET_LABEL_W, x1 = pop_x + pop_w - 12, xm = x0 + 180;
+        kp_target = 0;
+        {
+            const char *l[8] = {"F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"};
+            const int c[8] = {F_PLACE, F_PLACE + 1, F_PLACE + 2, F_PLACE + 3, F_PLACE + 4, F_PLACE + 5, F_PLACE + 6, F_PLACE + 7};
+            rowFill(x0, x1, FP_R0, FE_IH, gap, 8, l, c);
+        }
+        frontend::Filter f = frontend::filter(fef_place);
+        char v[20];
+        snprintf(v, sizeof(v), "%.3f MHz", f.lo / 1e6);
+        addItem(x0, FP_R0 + FE_ROW, xm - x0, FE_IH, v, F_LO);
+        snprintf(v, sizeof(v), "%.3f MHz", f.hi / 1e6);
+        addItem(x0, FP_R0 + 2 * FE_ROW, xm - x0, FE_IH, v, F_HI);
+        {
+            const char *l[2] = {"FITTED", "EMPTY"};
+            const int c[2] = {F_FIT, F_EMPTY};
+            rowFill(x0, xm, FP_R0 + 3 * FE_ROW, FE_IH, gap, 2, l, c);
+        }
+        char d[16];
+        snprintf(d, sizeof(d), "DEFAULT F%d", fef_place + 1);
+        const char *l[2] = {d, fef_arm ? "SURE?" : "ALL DEFAULT"};
+        const int c[2] = {F_DEF, F_ALLDEF};
+        rowFill(x1 - 270, x1, FP_BOTTOM, 40, gap, 2, l, c);
+        addItem(pop_x + 12, FP_BOTTOM, 100, 40, "BACK", F_BACK);
         addClose();
         dirty |= D_ALL;
         return;
@@ -1243,14 +1296,19 @@ static void openPopup(Popup p, int btn)
         dirty |= D_AREA | D_BTN;
         return;
     case P_KEYPAD: {
-        // rows of 7, 5 and 3 keys over the full width
+        // rows of 7, 5 and 3 keys over the full width; a band edge of FE FILTERS
+        // (kp_target set before) takes the whole screen, over its page
         kp_len = 0;
         kp_buf[0] = 0;
-        const int pad = 10, gap = 6, ih = 34, title_h = 36;
-        pop_w = 460;
-        pop_h = title_h + 3 * ih + 2 * gap + pad;
-        pop_x = (LCD_W - pop_w) / 2;
-        pop_y = AREA_Y + (AREA_H - pop_h) / 2;
+        const int pad = 10, gap = kp_target ? 8 : 6, ih = kp_target ? 50 : 34, title_h = kp_target ? 56 : 36;
+        if (kp_target) {
+            pop_x = FP_X; pop_w = FP_W; pop_y = FP_Y; pop_h = FP_H;
+        } else {
+            pop_w = 460;
+            pop_h = title_h + 3 * ih + 2 * gap + pad;
+            pop_x = (LCD_W - pop_w) / 2;
+            pop_y = AREA_Y + (AREA_H - pop_h) / 2;
+        }
         static const int row_n[3] = {7, 5, 3};
         int k = 0;
         for (int r = 0; r < 3; r++) {
@@ -1310,6 +1368,7 @@ static void closePopup()
     if (pop == P_NONE) return;
     pop = P_NONE;
     pop_btn = -1;
+    kp_target = 0;
     span_open = false;
     dirty |= D_ALL;
 }
@@ -1321,6 +1380,7 @@ static void goBack()
     case P_SETUP: closePopup(); break;
     case P_REC:   if (rec_from_hdr) closePopup(); else openPopup(P_SETUP, -1); break;
     case P_CAL: case P_TEST: case P_FPGA: case P_FE: openPopup(P_TOOLS, -1); break;
+    case P_FEF:   openPopup(P_FE, -1); break;
     case P_WIFI:  openPopup(P_NET, -1); break;
     default:      openPopup(P_SETUP, -1); break;
     }
@@ -1530,6 +1590,7 @@ static void popupSelect(int i)
         dirty |= D_AREA;
         int c = items[i].extra;
         if (c == E_BACK) { goBack(); return; }
+        if (c == E_FILT) { fef_arm = false; fef_msg = ""; openPopup(P_FEF, -1); return; }
         if (c == E_AUTO) { frontend::setManual(false); return; }
         if (c == E_MAN) {
             // MANUAL starts from what AUTO has set now
@@ -1648,11 +1709,51 @@ static void popupSelect(int i)
     }
     case P_AGC:  radio::setAgc((Agc)i); break;
     case P_STEP: step_idx = i; break;
+    case P_FEF: {
+        int c = items[i].extra;
+        if (c == F_BACK) { goBack(); return; }
+        frontend::Filter f = frontend::filter(fef_place);
+        if (c != F_ALLDEF) fef_arm = false;
+        fef_msg = "";
+        if (c >= F_PLACE && c < F_PLACE + 8) fef_place = c - F_PLACE;
+        else if (c == F_LO || c == F_HI) {
+            kp_target = c == F_LO ? 1 : 2;
+            openPopup(P_KEYPAD, -1);
+            return;
+        }
+        else if (c == F_FIT || c == F_EMPTY) { f.fitted = c == F_FIT; frontend::setFilter(fef_place, f); }
+        else if (c == F_DEF) frontend::setFilter(fef_place, frontend::filterDefault(fef_place));
+        else if (c == F_ALLDEF) {
+            if (!fef_arm) fef_arm = true;
+            else {
+                for (int k = 0; k < 8; k++) frontend::setFilter(k, frontend::filterDefault(k));
+                fef_arm = false;
+            }
+        }
+        openPopup(P_FEF, -1);   // labels show the values
+        return;
+    }
     case P_KEYPAD: {
         const char *k = KP_KEYS[i];
         dirty |= D_AREA;
         if (!strcmp(k, "DEL")) { if (kp_len) kp_buf[--kp_len] = 0; return; }
-        if (!strcmp(k, "CANCEL")) { closePopup(); return; }
+        if (!strcmp(k, "CANCEL")) { if (kp_target) openPopup(P_FEF, -1); else closePopup(); return; }
+        if (kp_target && (!strcmp(k, "MHz") || !strcmp(k, "kHz"))) {
+            // a band edge of the bank place: FROM below TO, within the VHF path
+            if (kp_len) {
+                double hz = atof(kp_buf) * (k[0] == 'M' ? 1e6 : 1e3);
+                frontend::Filter f = frontend::filter(fef_place);
+                uint32_t v = (uint32_t)std::min(std::max(hz, 0.0), 4.0e9);
+                if (hz < ADC_FS / 2 || hz > 400e6) fef_msg = "30.72-400 MHz only";
+                else if (kp_target == 1 ? v >= f.hi : v <= f.lo) fef_msg = "FROM must be below TO";
+                else {
+                    (kp_target == 1 ? f.lo : f.hi) = v;
+                    frontend::setFilter(fef_place, f);
+                }
+            }
+            openPopup(P_FEF, -1);
+            return;
+        }
         if (!strcmp(k, "MHz") || !strcmp(k, "kHz")) {
             if (kp_len) tuneTo(atof(kp_buf) * (k[0] == 'M' ? 1e6 : 1e3));
             closePopup();
@@ -1915,6 +2016,12 @@ static void drawPopup()
                 continue;
             }
         }
+        if (pop == P_FEF) {
+            int c = it.extra;
+            frontend::Filter f = frontend::filter(fef_place);
+            on = c == F_PLACE + fef_place || (c == F_FIT && f.fitted) || (c == F_EMPTY && !f.fitted) ||
+                 (c == F_ALLDEF && fef_arm);
+        }
         if (pop == P_FPGA && fpgaupd::busy() && it.extra != X_CLOSE) {
             roundRect(it.x, it.y, it.w, it.h, 0, C_ITEM);
             textIn(F_MED, it.x, it.y, it.w, it.h, it.label, C_FAINT);
@@ -2152,16 +2259,39 @@ static void drawPopup()
     if (pop == P_FE) {
         static const char *cap[4] = {"HF", "VHF", "BANK", "ATT"};
         for (int r = 0; r < 4; r++) text(F_SMALL, pop_x + 14, FP_R0 + r * FE_ROW + 22, cap[r], C_DIM);
-        // what the board took: relay register (port 0, port 1), the attenuator, answers
+        // what the board took, in the title row: relay register (port 0, port 1), the attenuator, answers
         char s[48];
         frontend::State a = frontend::applied();
-        int xs = pop_x + 124, y = FP_BOTTOM + 16;
+        int xs = pop_x + 150, y = pop_y + 27;
         if (frontend::present(0)) snprintf(s, sizeof(s), "0x20: %02X %02X", a.relays & 0xFF, a.relays >> 8);
         else snprintf(s, sizeof(s), "0x20: no answer");
-        text(F_SMALL, xs, y, s, frontend::present(0) ? C_TEXT : C_AMBER);
+        xs = text(F_SMALL, xs, y, s, frontend::present(0) ? C_TEXT : C_AMBER) + 20;
         if (frontend::present(1)) snprintf(s, sizeof(s), "0x21: att %u", a.att);
         else snprintf(s, sizeof(s), "0x21: no answer");
-        text(F_SMALL, xs, y + 18, s, frontend::present(1) ? C_TEXT : C_AMBER);
+        text(F_SMALL, xs, y, s, frontend::present(1) ? C_TEXT : C_AMBER);
+    }
+    if (pop == P_FEF) {
+        static const char *cap[4] = {"PLACE", "FROM", "TO", "SLOT"};
+        for (int r = 0; r < 4; r++) text(F_SMALL, pop_x + 14, FP_R0 + r * FE_ROW + 22, cap[r], C_DIM);
+        // the defaults next to the edges; an overlap with a lower place, which AUTO prefers
+        frontend::Filter f = frontend::filter(fef_place), d = frontend::filterDefault(fef_place);
+        const int xt = pop_x + 12 + SET_LABEL_W + 180 + 14;
+        char s[48];
+        snprintf(s, sizeof(s), "default %.3f", d.lo / 1e6);
+        text(F_SMALL, xt, FP_R0 + FE_ROW + 22, s, C_DIM);
+        snprintf(s, sizeof(s), "default %.3f", d.hi / 1e6);
+        text(F_SMALL, xt, FP_R0 + 2 * FE_ROW + 22, s, C_DIM);
+        if (fef_msg[0]) text(F_SMALL, xt, FP_R0 + 3 * FE_ROW + 22, fef_msg, C_AMBER);
+        else if (f.fitted) {
+            for (int k = 0; k < 8; k++) {
+                frontend::Filter o = frontend::filter(k);
+                if (k == fef_place || !o.fitted || o.lo >= f.hi || o.hi <= f.lo) continue;   // a shared edge is no overlap
+                if (k < fef_place) snprintf(s, sizeof(s), "overlaps F%d: F%d wins", k + 1, k + 1);
+                else snprintf(s, sizeof(s), "overlaps F%d: this wins", k + 1);
+                text(F_SMALL, xt, FP_R0 + 3 * FE_ROW + 22, s, C_AMBER);
+                break;
+            }
+        }
     }
     if (pop == P_WIFI && wifi_scanning) textIn(F_MED, pop_x, FP_R0 + 40, pop_w, 36, "looking for networks...", C_DIM);
     if (pop == P_TEXT) {
@@ -3592,6 +3722,7 @@ bool begin()
     attachInterrupt(PIN_ENC_B, enc_isr, CHANGE);
 #endif
 
+    frontend::loadFilters();
     prefs.begin("radio", false);
     RadioSettings st = {};
     st.freq = prefs.getDouble("freq", 7100000);

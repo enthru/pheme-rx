@@ -54,7 +54,7 @@ I2C, 3.3 V, 4.7 kΩ pull-ups on the board. Two PCA9555 with their pins used as o
 
 Turn on one bank relay at a time: the relays form a chain, and a relay that is off routes the signal past its filter.
 
-The silkscreen marks the bank filters by number only, so any place can take a filter for another band. Default values:
+The silkscreen marks the bank filters by number only, so any place can take a filter for another band; its band is then set in the firmware on the FE FILTERS page ([user guide](../../docs/user-guide.en.md), section 10). Default values:
 
 | Place | Filter | Bit |
 |---|---|---|

@@ -123,7 +123,7 @@ The decoder runs on the ESP32-S3 itself. Volume, bandwidth and AGC do not affect
 |---|---|---|
 | ![](img/ui-setup.png) | ![](img/ui-tools.png) | ![](img/ui-usb.png) |
 
-The ≡ icon in the header or a tap on the S-meter opens **SETTINGS**. The menu takes the whole screen. At the top of the main page is the quick setting SPAN, which acts at once. Under the divider are the buttons that open pages of their own. ✕ in the corner and BACK go one level up: from a section page to SETTINGS, from CALIBRATE, SELF TEST, FPGA UPDATE and FRONT END to TOOLS. ✕ on SETTINGS itself closes the menu.
+The ≡ icon in the header or a tap on the S-meter opens **SETTINGS**. The menu takes the whole screen. At the top of the main page is the quick setting SPAN, which acts at once. Under the divider are the buttons that open pages of their own. ✕ in the corner and BACK go one level up: from a section page to SETTINGS, from CALIBRATE, SELF TEST, FPGA UPDATE and FRONT END to TOOLS, from FE FILTERS to FRONT END. ✕ on SETTINGS itself closes the menu.
 
 * **SPAN**: the panorama width; a tap on the button opens the list 480 / 240 / 120 / 60 / 30 kHz, 240 by default. At 480 kHz one screen pixel is 1 kHz, so narrow signals (CW, FT8) are harder to see. A width change puts the panorama centre on the tuned frequency.
 * **PANORAMA...**: waterfall and spectrum (4.2).
@@ -291,12 +291,29 @@ Stop any recording to the card first. The very first time the FPGA is flashed ov
 |---|---|
 | ![](img/ui-frontend.png) | ![](img/ui-frontend-manual.png) |
 
-SETTINGS → TOOLS → FRONT END controls the [RF front-end board](../hardware/rf_frontend/README.en.md): the path relays, the bank filters and the attenuator. Without the board the receiver works as usual, and the bottom line of the page reads "no answer".
+SETTINGS → TOOLS → FRONT END controls the [RF front-end board](../hardware/rf_frontend/README.en.md): the path relays, the bank filters and the attenuator. Without the board the receiver works as usual, and the title row reads "no answer".
 
-* **AUTO** is the normal mode: the path and the filter follow the tuned frequency. Below 30.72 MHz: HF through the 30 MHz LPF, above 1.8 MHz also the MW broadcast high-pass; the HF amplifier is off. Above: VHF with LNA1, the FM notch (except at 86–110 MHz) and the bank filter whose band holds the frequency: F1 50–54, F2 66–74, F3 87.5–108, F4 108–118, F5 118–138, F7 144–146, F6 156–162, F8 243–270 MHz. Outside these bands the bank is off. Attenuator 0 dB. The buttons show what is on now; pressing them does nothing.
+* **AUTO** is the normal mode: the path and the filter follow the tuned frequency. Below 30.72 MHz: HF through the 30 MHz LPF, above 1.8 MHz also the MW broadcast high-pass; the HF amplifier is off. Above: VHF with LNA1, the FM notch (except at 86–110 MHz) and the bank filter whose band holds the frequency (the bands are set on the FE FILTERS page, below). When two places cover the frequency, the lower number is taken. Outside these bands the bank is off. Attenuator 0 dB. The buttons show what is on now; pressing them does nothing.
 * **MANUAL** is for measurements (e.g. the response of a path on a VNA): every relay and the attenuator switch separately, starting from what AUTO had set. The bank filters switch independently: two filters that are on sit in series. HF PATH and VHF PATH are the path split relays, MW HPF the 1.8 MHz high-pass, HF AMP the HF amplifier, FM NOTCH the notch, LNA1 the first VHF LNA (the second one comes on with the VHF path). ATT: −1 / −0.5 / +0.5 / +1 dB, a tap on the value sets 0 dB.
 * Manual mode stays after the page is closed, and the panorama then shows **FE MAN**. After a reboot the receiver is in AUTO again.
-* At the bottom: what the board took: the relay registers of PCA9555 0x20 (port 0, port 1, hex) and the attenuator code at 0x21 (0.5 dB steps), or "no answer" if a chip did not answer. The board is polled once a second, so it can be plugged in while running.
+* In the title row: what the board took: the relay registers of PCA9555 0x20 (port 0, port 1, hex) and the attenuator code at 0x21 (0.5 dB steps), or "no answer" if a chip did not answer. The board is polled once a second, so it can be plugged in while running.
+* **FILTERS...** opens FE FILTERS.
+
+### FE FILTERS
+
+| Place F4 | Entering an edge |
+|---|---|
+| ![](img/ui-fe-filters.png) | ![](img/ui-fe-filters-keypad.png) |
+
+Which filter sits on each bank place F1…F8 and for which band AUTO switches it in. Needed when a place holds a filter for another band or is left empty.
+
+* **PLACE**: the place F1…F8, its settings below.
+* **FROM**, **TO**: the band edges. A tap opens the keypad: the number, then MHz or kHz. Edges from 30.72 to 400 MHz, FROM below TO; otherwise the value is not stored and the reason shows on the right. The defaults are to the right of the buttons.
+* **SLOT**: FITTED: the filter is there; EMPTY: the place is empty, AUTO never picks it and the bank is off on its frequencies.
+* When the band of the place overlaps the band of another fitted place, the right side says which one AUTO picks (the lower number). A shared edge is no overlap.
+* **DEFAULT F*n*** puts the place back to its defaults, **ALL DEFAULT** all eight, on the second tap (SURE?).
+
+Defaults: F1 50–54, F2 66–74, F3 87.5–108, F4 108–118, F5 118–138, F6 156–162, F7 144–148, F8 243–270 MHz, all FITTED. The settings are kept in flash and saved at once.
 
 ---
 

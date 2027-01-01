@@ -103,6 +103,14 @@ State applied();
 bool present(int) { return true; }
 uint32_t errors() { return 0; }
 void poll(double) {}
+static const Filter DEF[8] = {{50000000, 54000000, true}, {66000000, 74000000, true}, {87500000, 108000000, true},
+    {108000000, 118000000, true}, {118000000, 138000000, true}, {156000000, 162000000, true},
+    {144000000, 148000000, true}, {243000000, 270000000, true}};
+static Filter s_f[8] = {DEF[0], DEF[1], DEF[2], DEF[3], DEF[4], DEF[5], DEF[6], DEF[7]};
+Filter filter(int i) { return s_f[i & 7]; }
+Filter filterDefault(int i) { return DEF[i & 7]; }
+void setFilter(int i, Filter f) { s_f[i & 7] = f; }
+void loadFilters() {}
 }
 
 // ---------------- simulated radio ----------------
@@ -410,6 +418,16 @@ int main()
     // FRONT END page: AUTO, then MANUAL with F3 and 1.5 dB
     cmd("T280,165"); run(6); save("out/frontend.ppm");
     cmd("T420,240"); run(6); cmd("T235,147"); run(6); cmd("T447,187"); run(6); cmd("T380,187"); run(6); save("out/frontend_manual.ppm");
+    cmd("T190,240"); run(6); save("out/fe_filters.ppm");
+    cmd("T180,67"); run(6); cmd("T230,187"); run(6); save("out/fe_filters_empty.ppm");
+    cmd("T259,67"); run(6); save("out/fe_filters_f4.ppm");
+    cmd("T190,107"); run(6);
+    for (const char *k : {"T40,85", "T106,85", "T240,143", "T330,143"}) { cmd(k); run(4); }   // 1 2 0 .
+    save("out/fe_filters_keypad.ppm");
+    cmd("T86,200"); run(6); save("out/fe_filters_refused.ppm");   // MHz: FROM 120 above TO 118
+    cmd("T190,147"); run(6); for (const char *k : {"T40,85", "T106,85", "T240,143"}) { cmd(k); run(4); }
+    cmd("T86,200"); run(6); save("out/fe_filters_overlap.ppm");   // TO 120: into F5
+    cmd("T60,240"); run(6);
     cmd("T314,240"); run(6); cmd("T60,240"); run(6);
     cmd("T190,117"); run(6); cmd("T421,149"); run(6); save("out/cal.ppm");
     cmd("T60,240"); run(6);

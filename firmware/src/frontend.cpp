@@ -2,22 +2,56 @@
 #include "fpga_link.h"
 #include "config.h"
 #include <Arduino.h>
+#include <Preferences.h>
 
 namespace frontend {
 
 const uint16_t BANK[8] = {R_F1, R_F2, R_F3, R_F4, R_F5, R_F6, R_F7, R_F8};
 
-// default bank filters (hardware/rf_frontend/README.md): place -> band, Hz
-static const struct { uint16_t bit; double lo, hi; } s_bands[] = {
-    {R_F1,  50.0e6,  54.0e6},
-    {R_F2,  66.0e6,  74.0e6},
-    {R_F3,  87.5e6, 108.0e6},
-    {R_F4, 108.0e6, 118.0e6},
-    {R_F5, 118.0e6, 138.0e6},
-    {R_F7, 144.0e6, 148.0e6},
-    {R_F6, 156.0e6, 162.0e6},
-    {R_F8, 243.0e6, 270.0e6},
+// default bank filters (hardware/rf_frontend/README.md), F1..F8
+static const Filter DEFAULTS[8] = {
+    { 50000000,  54000000, true},   // 6 m
+    { 66000000,  74000000, true},   // 4 m, OIRT
+    { 87500000, 108000000, true},   // FM broadcast
+    {108000000, 118000000, true},   // VOR/ILS
+    {118000000, 138000000, true},   // air, weather satellites
+    {156000000, 162000000, true},   // marine
+    {144000000, 148000000, true},   // 2 m SAW
+    {243000000, 270000000, true},   // UHF SATCOM
 };
+// written by the UI task, read by the DSP task: a pass may see one field old
+static Filter s_filt[8];
+static bool s_loaded = false;
+
+Filter filter(int place) { return s_loaded ? s_filt[place & 7] : DEFAULTS[place & 7]; }
+Filter filterDefault(int place) { return DEFAULTS[place & 7]; }
+
+void loadFilters()
+{
+    Preferences p;
+    p.begin("frontend", true);
+    for (int i = 0; i < 8; i++) {
+        char k[4] = {'f', (char)('1' + i), 0};
+        Filter f;
+        if (p.getBytes(k, &f, sizeof(f)) != sizeof(f) || f.lo >= f.hi) f = DEFAULTS[i];
+        s_filt[i] = f;
+    }
+    p.end();
+    s_loaded = true;
+}
+
+void setFilter(int place, Filter f)
+{
+    place &= 7;
+    if (!s_loaded) loadFilters();
+    s_filt[place] = f;
+    char k[4] = {'f', (char)('1' + place), 0};
+    Preferences p;
+    p.begin("frontend", false);
+    if (f.lo == DEFAULTS[place].lo && f.hi == DEFAULTS[place].hi && f.fitted == DEFAULTS[place].fitted) p.remove(k);
+    else p.putBytes(k, &f, sizeof(f));
+    p.end();
+}
 
 static const uint8_t PCA_RELAYS = 0x20, PCA_ATT = 0x21;
 // PCA9555 0x21 port 0: PE4312 serial lines
@@ -32,8 +66,10 @@ State autoState(double hz)
     }
     s.relays = R_VHF | R_LNA1;
     if (hz < 86.0e6 || hz > 110.0e6) s.relays |= R_NOTCH;
-    for (auto &b : s_bands)
-        if (hz >= b.lo && hz <= b.hi) { s.relays |= b.bit; break; }
+    for (int i = 0; i < 8; i++) {
+        Filter f = filter(i);
+        if (f.fitted && hz >= f.lo && hz <= f.hi) { s.relays |= BANK[i]; break; }
+    }
     return s;
 }
 
